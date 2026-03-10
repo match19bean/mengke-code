@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+
+.swal-confirm {
+    @apply bg-light hover:bg-bright hover:text-white text-amber-950 font-bold py-2 px-4 rounded;
+}
+
+.swal-cancel {
+    @apply bg-light hover:bg-bright hover:text-white text-amber-950 font-bold py-2 px-4 rounded;
+}
+
+.swal-title {
+    @apply text-amber-950 font-bold text-2xl;
+}
+
+.swal-html {
+    @apply text-amber-950 text-base;
+}

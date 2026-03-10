@@ -1,0 +1,25 @@
+{
+    "agents": [
+        "claude_code",
+        "codex",
+        "opencode"
+    ],
+    "guidelines": true,
+    "herd_mcp": false,
+    "mcp": true,
+    "nightwatch_mcp": false,
+    "packages": [
+        "filament/filament",
+        "prism-php/prism",
+        "spatie/laravel-medialibrary"
+    ],
+    "sail": true,
+    "skills": [
+        "livewire-development",
+        "pest-testing",
+        "inertia-vue-development",
+        "tailwindcss-development",
+        "developing-with-prism",
+        "medialibrary-development"
+    ]
+}

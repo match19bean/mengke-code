@@ -1,0 +1,183 @@
+{
+  "name": "laravel/laravel",
+  "type": "project",
+  "description": "The skeleton application for the Laravel framework.",
+  "keywords": [
+    "laravel",
+    "framework"
+  ],
+  "license": "MIT",
+  "require": {
+    "php": "^8.4",
+    "ext-dom": "*",
+    "ext-libxml": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "ext-zend-opcache": "*",
+    "afatmustafa/blade-hugeicons": "^1.0",
+    "andreiio/blade-iconoir": "^4.7",
+    "andreiio/blade-remix-icon": "^3.3",
+    "aws/aws-sdk-php-laravel": "^3.9",
+    "bezhansalleh/filament-google-analytics": "^3.0",
+    "bezhansalleh/filament-shield": "^4.0",
+    "codeat3/blade-carbon-icons": "^2.34",
+    "codeat3/blade-eos-icons": "^1.15",
+    "codeat3/blade-fluentui-system-icons": "^1.34",
+    "codeat3/blade-unicons": "^1.9",
+    "cybercog/laravel-love": "^10.0",
+    "dedoc/scramble": "^0.12.9",
+    "ecpay/sdk": "^1.1",
+    "eightynine/filament-excel-import": "^4.0",
+    "filament/filament": "^4.0",
+    "filament/infolists": "^4.0",
+    "filament/spatie-laravel-media-library-plugin": "^4.0",
+    "filament/spatie-laravel-settings-plugin": "^4.0",
+    "filament/spatie-laravel-tags-plugin": "^4.0",
+    "filament/widgets": "^4.0",
+    "flowframe/laravel-trend": "^0.4.0",
+    "inertiajs/inertia-laravel": "^2.0.2",
+    "jantinnerezo/livewire-alert": "^3.0",
+    "laravel/framework": "^12.0",
+    "laravel/horizon": "^5.10",
+    "laravel/sanctum": "^4.0",
+    "laravel/slack-notification-channel": "^3.2",
+    "laravel/tinker": "^2.9",
+    "league/flysystem-aws-s3-v3": "^3.0",
+    "livewire/livewire": "^3.0",
+    "maatwebsite/excel": "*",
+    "mews/purifier": "^3.4",
+    "mokhosh/filament-rating": "^2.0",
+    "parallax/filament-comments": "^2.0",
+    "prism-php/prism": "^0.99.11",
+    "secondnetwork/blade-tabler-icons": "^3.31",
+    "sentry/sentry-laravel": "^4.6",
+    "shetabit/visitor": "^4.4",
+    "spatie/laravel-backup": "^9.3",
+    "spatie/laravel-google-fonts": "^1.4",
+    "spatie/laravel-medialibrary": "^11.4.6",
+    "spatie/laravel-permission": "^6.7",
+    "spatie/laravel-sitemap": "^7.2",
+    "spatie/schema-org": "^3.23",
+    "stechstudio/filament-impersonate": "^4.0",
+    "tightenco/ziggy": "^2.4"
+  },
+  "require-dev": {
+    "barryvdh/laravel-ide-helper": "^3.0",
+    "fakerphp/faker": "^1.23",
+    "fruitcake/laravel-telescope-toolbar": "^1.3.5",
+    "larastan/larastan": "^3.6",
+    "laravel/boost": "^2.0",
+    "laravel/breeze": "*",
+    "laravel/pint": "^1.13",
+    "laravel/sail": "^1.26",
+    "laravel/telescope": "^5.0",
+    "mockery/mockery": "^1.6",
+    "nunomaduro/collision": "^8.0",
+    "pestphp/pest": "^4.0",
+    "pestphp/pest-plugin-browser": "^4.1",
+    "pestphp/pest-plugin-laravel": "^4.0",
+    "pestphp/pest-plugin-livewire": "^4.0",
+    "spatie/laravel-horizon-watcher": "^1.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "Database\\Factories\\": "database/factories/",
+      "Database\\Seeders\\": "database/seeders/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "post-autoload-dump": [
+      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi",
+      "@php artisan filament:upgrade"
+    ],
+    "post-update-cmd": [
+      "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+      "@php artisan ide-helper:generate",
+      "@php artisan ide-helper:meta",
+      "@php artisan ide-helper:models",
+      "@php artisan icons:cache",
+      "@php artisan boost:update --ansi"
+    ],
+    "post-root-package-install": [
+      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+    ],
+    "post-create-project-cmd": [
+      "@php artisan key:generate --ansi",
+      "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+      "@php artisan migrate --graceful --ansi"
+    ],
+    "ptest": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-run.sh"
+    ],
+    "ptest:baseline": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-baseline.sh"
+    ],
+    "ptest:fast": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-fast.sh"
+    ],
+    "ptest:web": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-web.sh"
+    ],
+    "ptest:web:core": [
+      "Composer\\Config::disableProcessTimeout",
+      "PTEST_BROWSER_INCLUDE_CORE=1 bash scripts/ptest-web.sh"
+    ],
+    "ptest:web:full": [
+      "Composer\\Config::disableProcessTimeout",
+      "PTEST_BROWSER_INCLUDE_HEAVY=1 bash scripts/ptest-web.sh"
+    ],
+    "ptest:all-local": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-run.sh",
+      "bash scripts/ptest-web.sh"
+    ],
+    "ptest:unit": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-run.sh Unit"
+    ],
+    "ptest:unit:db": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-run.sh UnitDb"
+    ],
+    "ptest:feature:shard-a": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-feature-shard.sh a"
+    ],
+    "ptest:feature:shard-b": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-feature-shard.sh b"
+    ],
+    "ptest:feature:weights": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-feature-build-weights.sh"
+    ],
+    "ptest:changed": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash scripts/ptest-changed.sh"
+    ],
+    "test:bail": "sail artisan test --bail",
+    "test:defects": "sail artisan test --order-by=defects --stop-on-defect"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true,
+      "php-http/discovery": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

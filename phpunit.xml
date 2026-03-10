@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+            <exclude>tests/Unit/CleanupEmptyDraftPostsTest.php</exclude>
+            <exclude>tests/Unit/CouponServiceTest.php</exclude>
+            <exclude>tests/Unit/CourseServiceTest.php</exclude>
+            <exclude>tests/Unit/EBookChunkEnsureTest.php</exclude>
+            <exclude>tests/Unit/EBookChunkPackagingTest.php</exclude>
+            <exclude>tests/Unit/EBookServiceTest.php</exclude>
+            <exclude>tests/Unit/EBookTocFallbackTest.php</exclude>
+            <exclude>tests/Unit/ECPayInvoiceServiceTest.php</exclude>
+            <exclude>tests/Unit/EbookServiceChunkFilesTest.php</exclude>
+            <exclude>tests/Unit/Epub/EbookRecordServiceTest.php</exclude>
+            <exclude>tests/Unit/Epub/ReaderPageDataServiceTest.php</exclude>
+            <exclude>tests/Unit/FileStatusColumnTest.php</exclude>
+            <exclude>tests/Unit/Jobs/OrderInvoiceJobsTest.php</exclude>
+            <exclude>tests/Unit/Models/UserTest.php</exclude>
+            <exclude>tests/Unit/NewsFirstVideoUrlTest.php</exclude>
+            <exclude>tests/Unit/OrderInvoiceServiceTest.php</exclude>
+            <exclude>tests/Unit/PointServiceTest.php</exclude>
+            <exclude>tests/Unit/ProductAccessorsTest.php</exclude>
+            <exclude>tests/Unit/ProductCategoryServiceTest.php</exclude>
+            <exclude>tests/Unit/ProductVideoLinksTest.php</exclude>
+            <exclude>tests/Unit/Rules/CouponRuleTest.php</exclude>
+            <exclude>tests/Unit/SearchServiceTest.php</exclude>
+            <exclude>tests/Unit/Services/CartServiceTest.php</exclude>
+            <exclude>tests/Unit/Services/EventServiceTest.php</exclude>
+            <exclude>tests/Unit/Services/OrderServiceTest.php</exclude>
+        </testsuite>
+        <testsuite name="UnitDb">
+            <file>tests/Unit/CleanupEmptyDraftPostsTest.php</file>
+            <file>tests/Unit/CouponServiceTest.php</file>
+            <file>tests/Unit/CourseServiceTest.php</file>
+            <file>tests/Unit/EBookChunkEnsureTest.php</file>
+            <file>tests/Unit/EBookChunkPackagingTest.php</file>
+            <file>tests/Unit/EBookServiceTest.php</file>
+            <file>tests/Unit/EBookTocFallbackTest.php</file>
+            <file>tests/Unit/ECPayInvoiceServiceTest.php</file>
+            <file>tests/Unit/EbookServiceChunkFilesTest.php</file>
+            <file>tests/Unit/Epub/EbookRecordServiceTest.php</file>
+            <file>tests/Unit/Epub/ReaderPageDataServiceTest.php</file>
+            <file>tests/Unit/FileStatusColumnTest.php</file>
+            <file>tests/Unit/Jobs/OrderInvoiceJobsTest.php</file>
+            <file>tests/Unit/Models/UserTest.php</file>
+            <file>tests/Unit/NewsFirstVideoUrlTest.php</file>
+            <file>tests/Unit/OrderInvoiceServiceTest.php</file>
+            <file>tests/Unit/PointServiceTest.php</file>
+            <file>tests/Unit/ProductAccessorsTest.php</file>
+            <file>tests/Unit/ProductCategoryServiceTest.php</file>
+            <file>tests/Unit/ProductVideoLinksTest.php</file>
+            <file>tests/Unit/Rules/CouponRuleTest.php</file>
+            <file>tests/Unit/SearchServiceTest.php</file>
+            <file>tests/Unit/Services/CartServiceTest.php</file>
+            <file>tests/Unit/Services/EventServiceTest.php</file>
+            <file>tests/Unit/Services/OrderServiceTest.php</file>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+        <testsuite name="Light">
+            <directory>tests/Light</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config.testing.php" force="true"/>
+        <env name="APP_PACKAGES_CACHE" value="bootstrap/cache/packages.testing.php" force="true"/>
+        <env name="APP_SERVICES_CACHE" value="bootstrap/cache/services.testing.php" force="true"/>
+        <env name="APP_ROUTES_CACHE" value="bootstrap/cache/routes.testing.php" force="true"/>
+        <env name="APP_EVENTS_CACHE" value="bootstrap/cache/events.testing.php" force="true"/>
+        <env name="BCRYPT_ROUNDS" value="4" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="DB_CONNECTION" value="sqlite" force="true"/>
+        <env name="DB_DATABASE" value=":memory:" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <env name="PULSE_ENABLED" value="false" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="TELESCOPE_ENABLED" value="false" force="true"/>
+        <env name="FILESYSTEM_DISK" value="public" force="true"/>
+    </php>
+</phpunit>

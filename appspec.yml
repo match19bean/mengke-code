@@ -1,0 +1,48 @@
+version: 0.0
+os: linux
+
+files:
+  - source: app/
+    destination: /var/www/aitehub
+
+file_exists_behavior: OVERWRITE # ← 放頂層
+
+permissions:
+  - object: /var/www/aitehub
+    pattern: '**'
+    owner: ubuntu
+    group: www-data
+    mode: 755
+    type:
+      - file
+      - directory
+  - object: /var/www/aitehub/storage
+    owner: ubuntu
+    group: www-data
+    mode: 775
+    type:
+      - directory
+
+hooks:
+  BeforeInstall:
+    - location: scripts/before_install.sh
+      timeout: 600
+      runas: ubuntu
+  AfterInstall:
+    - location: scripts/after_install.sh
+      timeout: 600
+      runas: ubuntu
+    - location: scripts/migrate_once.sh
+      timeout: 600
+      runas: ubuntu
+  ApplicationStart:
+    - location: scripts/application_start.sh
+      timeout: 600
+      runas: ubuntu
+  ValidateService:
+    - location: scripts/validate_service.sh
+      timeout: 60
+      runas: ubuntu
+    - location: scripts/verify_epub_reader.sh
+      timeout: 60
+      runas: ubuntu

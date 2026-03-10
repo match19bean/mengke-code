@@ -1,0 +1,27 @@
+<?php
+
+namespace Darryldecode\Cart {
+
+    use Illuminate\Database\Eloquent\Model;
+    use Darryldecode\Cart\Cart as CartManager;
+
+    class CartCondition
+    {
+        /**
+         * @return int
+         */
+        public function setOrder(int $order = 1)
+        {
+        }
+    }
+
+    class ItemCollection
+    {
+        /**
+         * @return Model|null
+         */
+        protected function getAssociatedModel()
+        {
+        }
+    }
+}

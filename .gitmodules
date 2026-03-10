@@ -1,0 +1,7 @@
+[submodule "epub-reader"]
+	path = epub-reader
+	url = git@github.com:cptw-and-yunwu/epub-reader.git
+	branch = main
+[submodule "text-to-speech"]
+	path = text-to-speech
+	url = git@github.com:lalalili/text-to-speech.git

@@ -1,0 +1,14 @@
+packages:
+  - '.'
+
+ignoredBuiltDependencies:
+  - core-js
+  - ejs
+  - es5-ext
+  - vue-demi
+
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - epubjs
+  - esbuild
+  - puppeteer

@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament';
+@source '../../../../resources/views/filament';
+
+@source '../../../../resources/views/livewire/file-manager';
+@source '../../../../resources/views/components/file-manager';
+
+.fi-sidebar-nav-groups {
+    row-gap: calc(var(--spacing) * 1);
+}

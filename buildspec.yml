@@ -1,0 +1,199 @@
+version: 0.2
+
+env:
+  shell: bash
+  variables:
+    APP_NAME: aitehub
+    APP_ENV: production
+    REPO_URL: git@github.com:cptw-and-yunwu/aitehub.git
+    REPO_BRANCH: production
+    NODE_VERSION: "20"
+    COMPOSER_ALLOW_SUPERUSER: "1"
+    COMPOSER_NO_INTERACTION: "1"
+    COMPOSER_MEMORY_LIMIT: "-1"
+
+phases:
+  install:
+    commands:
+      - |
+        set -euo pipefail
+        export GIT_TERMINAL_PROMPT=0
+
+        echo ">>> Install tools"
+        apt-get update
+        apt-get install -y openssh-client rsync
+
+        echo ">>> Runtime versions"
+        php -v
+        node -v
+        npm -v
+
+        echo ">>> Ensure Composer & pnpm"
+        composer --version || (
+          curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+          composer --version
+        )
+        npm -g ls pnpm >/dev/null 2>&1 || npm -g install pnpm
+        pnpm config set store-dir /root/.pnpm-store
+        pnpm -v
+
+        echo ">>> Setup SSH for private repo"
+        mkdir -p ~/.ssh
+        umask 077
+        printf "%s" "$SSH_KEY" | base64 -d > ~/.ssh/id_rsa
+        chmod 600 ~/.ssh/id_rsa
+        printf "%s\n" \
+          "Host github.com" \
+          "  HostName github.com" \
+          "  User git" \
+          "  IdentityFile ~/.ssh/id_rsa" \
+          "  IdentitiesOnly yes" \
+          > ~/.ssh/config
+        chmod 600 ~/.ssh/config
+        ssh-keyscan -H -t rsa,ed25519 github.com >> ~/.ssh/known_hosts
+        chmod 600 ~/.ssh/known_hosts
+        ssh-keygen -y -f ~/.ssh/id_rsa > /dev/null
+
+  pre_build:
+    commands:
+      - |
+        set -euo pipefail
+        echo ">>> Prepare build dir"
+        rm -rf "$CODEBUILD_SRC_DIR/build"
+        mkdir -p "$CODEBUILD_SRC_DIR/build"
+        echo ">>> CODEBUILD_RESOLVED_SOURCE_VERSION=${CODEBUILD_RESOLVED_SOURCE_VERSION:-"(empty)"}"
+
+  build:
+    commands:
+      - |
+        set -euo pipefail
+
+        echo ">>> Clone app repository (deterministic + submodules)"
+        export CLONE_DIR="$CODEBUILD_SRC_DIR/build/src"
+        rm -rf "$CLONE_DIR"
+
+        git clone --recurse-submodules --single-branch --branch "$REPO_BRANCH" "$REPO_URL" "$CLONE_DIR"
+        cd "$CLONE_DIR"
+        git fetch --tags origin
+
+        echo ">>> Using latest branch HEAD (pull)"
+        git checkout "$REPO_BRANCH"
+        git pull origin "$REPO_BRANCH"
+
+        echo ">>> Sync submodules for checked-out commit"
+        git submodule sync --recursive
+        git submodule update --init --recursive
+
+        echo ">>> Built HEAD (after pull):"
+        git rev-parse HEAD
+        git log -1 --oneline --decorate
+
+        echo ">>> Write public/version.txt from built HEAD (into repo)"
+        mkdir -p "$CLONE_DIR/public"
+        ( cd "$CLONE_DIR" && git rev-parse HEAD > public/version.txt )
+        echo "repo public/version.txt=$(cat "$CLONE_DIR/public/version.txt")"
+
+        echo ">>> Copy repository into build/app"
+        mkdir -p "$CODEBUILD_SRC_DIR/build/app"
+        rsync -a --delete \
+          --exclude ".git" \
+          --exclude "node_modules" \
+          --exclude "storage" \
+          --exclude ".env" \
+          "$CLONE_DIR/." "$CODEBUILD_SRC_DIR/build/app/"
+
+        echo ">>> Verify layout"
+        test -f "$CODEBUILD_SRC_DIR/build/app/composer.json"
+        test -d "$CODEBUILD_SRC_DIR/build/app/epub-reader"
+
+        echo ">>> Build backend/frontend under build/app"
+        cd "$CODEBUILD_SRC_DIR/build/app"
+
+        mkdir -p storage/framework/{cache,data,sessions,views}
+        mkdir -p storage/logs bootstrap/cache
+
+        echo ">>> Composer install"
+        composer install --no-dev --prefer-dist --no-progress --optimize-autoloader
+
+        echo ">>> pnpm install + build"
+        APP_ENV=production NODE_ENV= NPM_CONFIG_PRODUCTION=false NPM_CONFIG_OMIT= pnpm install --frozen-lockfile --prod=false
+        NODE_ENV=production pnpm build
+
+        echo ">>> Verify manifest inside build phase"
+        test -f public/build/manifest.json
+        echo "manifest OK"
+
+  post_build:
+    commands:
+      - |
+        set -euo pipefail
+        cd "$CODEBUILD_SRC_DIR"
+        export CLONE_DIR="$CODEBUILD_SRC_DIR/build/src"
+
+        echo ">>> Generate build-info.json"
+        COMMIT_SHA="$(cd "$CLONE_DIR" && git rev-parse HEAD)"
+        BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        printf '{"commit":"%s","branch":"%s","sourceVersion":"%s","builtAt":"%s"}\n' \
+          "$COMMIT_SHA" \
+          "$REPO_BRANCH" \
+          "${CODEBUILD_RESOLVED_SOURCE_VERSION:-}" \
+          "$BUILD_TIME" \
+          > "$CODEBUILD_SRC_DIR/build/app/build-info.json"
+
+        test -f "$CODEBUILD_SRC_DIR/build/app/build-info.json"
+        echo "build-info.json=$(cat "$CODEBUILD_SRC_DIR/build/app/build-info.json")"
+
+        echo ">>> Verify outputs"
+        test -f build/app/public/build/manifest.json || (echo "ERROR: public/build/manifest.json not found" && ls -la build/app/public || true && find build/app -maxdepth 4 -name manifest.json -print || true && exit 1)
+        test -d build/app/vendor || (echo "ERROR: vendor missing" && exit 1)
+
+        echo ">>> Verify version markers exist in build/app"
+        test -f build/app/public/version.txt || (echo "ERROR: build/app/public/version.txt missing" && exit 1)
+        test -f build/app/build-info.json || (echo "ERROR: build/app/build-info.json missing" && exit 1)
+        echo "build/app/public/version.txt=$(cat build/app/public/version.txt)"
+
+        echo ">>> Verify epub-reader package"
+        test -d build/app/epub-reader || (echo "ERROR: epub-reader directory missing" && exit 1)
+        test -f build/app/epub-reader/composer.json || (echo "ERROR: epub-reader/composer.json missing" && exit 1)
+        test -f build/app/epub-reader/src/EpubReaderServiceProvider.php || (echo "ERROR: epub-reader ServiceProvider missing" && exit 1)
+        echo "✓ epub-reader package verified"
+
+        echo ">>> Verify epub-reader public assets"
+        test -f build/app/public/vendor/epub-reader/epub-reader.es.js || (echo "ERROR: public/vendor/epub-reader/epub-reader.es.js missing" && exit 1)
+        test -f build/app/public/vendor/epub-reader/epub-reader.umd.js || (echo "ERROR: public/vendor/epub-reader/epub-reader.umd.js missing" && exit 1)
+        (! grep -R "/epub-reader/reading/" -n build/app/public/vendor/epub-reader/*.js >/dev/null 2>&1) || (echo "ERROR: stale epub-reader bundle contains /epub-reader/reading/ path" && exit 1)
+
+        echo ">>> Assemble deployable artifact"
+        export BUNDLE_DIR="build/bundle"
+        mkdir -p "$BUNDLE_DIR"
+
+        rsync -a --delete \
+          --exclude ".git" \
+          --exclude "node_modules" \
+          --exclude ".env" \
+          --exclude ".env.*" \
+          --exclude "tests" \
+          --exclude "storage/**" \
+          build/app/ "$BUNDLE_DIR/app/"
+
+        echo ">>> Verify version markers exist in bundle"
+        test -f "$BUNDLE_DIR/app/public/version.txt" || (echo "ERROR: bundle missing public/version.txt" && exit 1)
+        test -f "$BUNDLE_DIR/app/build-info.json" || (echo "ERROR: bundle missing build-info.json" && exit 1)
+        echo "bundle version=$(cat "$BUNDLE_DIR/app/public/version.txt")"
+
+        echo ">>> Copy appspec & scripts into bundle root"
+        cp "$CODEBUILD_SRC_DIR/build/app/appspec.yml" "$BUNDLE_DIR/"
+        mkdir -p "$BUNDLE_DIR/scripts"
+        cp -r "$CODEBUILD_SRC_DIR/build/app/scripts"/* "$BUNDLE_DIR/scripts/"
+        find "$BUNDLE_DIR/scripts" -type f -name "*.sh" -exec chmod +x {} +
+
+artifacts:
+  base-directory: build/bundle
+  files:
+    - "**/*"
+
+cache:
+  paths:
+    - "/root/.npm/**/*"
+    - "/root/.pnpm-store/**/*"
+    - "/root/.cache/composer/files/**/*"

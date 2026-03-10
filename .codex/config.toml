@@ -1,0 +1,10 @@
+[mcp_servers.aws-api]
+command = "uvx"
+args = ["awslabs.aws-api-mcp-server@latest"]
+cwd = "."
+env = { AWS_API_MCP_PROFILE_NAME = "unlocking", AWS_REGION = "ap-northeast-1" }
+
+[mcp_servers.laravel-boost]
+command = "vendor/bin/sail"
+args = ["artisan", "boost:mcp"]
+cwd = "."

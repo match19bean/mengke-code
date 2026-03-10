@@ -1,0 +1,12 @@
+<?php
+
+namespace Vimeo\Laravel\Facades {
+
+    /**
+     * @method static array<string, mixed> request(string $uri, array<string, mixed> $params = [], string $method = 'GET', bool $jsonBody = true, array<string, string> $headers = [])
+     * @method static string upload(string $filePath, array<string, mixed> $params = [])
+     */
+    class Vimeo
+    {
+    }
+}

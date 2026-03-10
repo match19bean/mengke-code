@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 52 52" style="enable-background:new 0 0 52 52;" xml:space="preserve">
+<style type="text/css">
+	.st0{display:none;}
+	.st1{display:inline;}
+	.st2{fill:none;stroke:#E5E5E5;stroke-width:0.25;stroke-miterlimit:10;}
+	.st3{fill:#FFFFFF;}
+	.st4{fill:none;}
+	.st5{fill:none;stroke:#FFFFFF;stroke-width:2;stroke-miterlimit:4.0009;}
+	.st6{fill:none;stroke:#FFFFFF;stroke-width:2;stroke-miterlimit:10;}
+</style>
+<g id="frame" class="st0">
+	<g id="frame_4_" class="st1">
+		<path class="st2" d="M4.9,2.9l42.2,0c1.1,0,2,0.9,2,2l0,42.2c0,1.1-0.9,2-2,2l-42.2,0c-1.1,0-2-0.9-2-2l0-42.2    C2.9,3.8,3.8,2.9,4.9,2.9z"></path>
+		<path class="st2" d="M7.8,0l36.4,0c1.1,0,2,0.9,2,2l0,48c0,1.1-0.9,2-2,2L7.8,52c-1.1,0-2-0.9-2-2l0-48C5.8,0.9,6.7,0,7.8,0z"></path>
+		<path class="st2" d="M52,7.8l0,36.4c0,1.1-0.9,2-2,2l-48,0c-1.1,0-2-0.9-2-2L0,7.8c0-1.1,0.9-2,2-2l48,0C51.1,5.8,52,6.7,52,7.8z"></path>
+		<ellipse transform="matrix(0.8692 -0.4945 0.4945 0.8692 -9.4556 16.2585)" class="st2" cx="26" cy="26" rx="26" ry="26"></ellipse>
+		<circle class="st2" cx="26" cy="26" r="14.4"></circle>
+	</g>
+</g>
+<g id="icon">
+	<g>
+		<path class="st5" d="M31.7,28.8L45.2,9.1c0.5-0.8,1.6-1,2.3-0.4c0,0,0,0,0,0l0.7,0.5c0.8,0.5,1,1.6,0.4,2.4L35.2,31.2L31.7,28.8z"></path>
+		<line class="st6" x1="33.6" y1="26" x2="37.1" y2="28.4"></line>
+		<path class="st3" d="M31.7,28.8c0,0-4.6-0.1-6.4,3.4c-2.7,4.6,0.5,7.6-2.3,9.1c0,0,3.5,1.6,7.9-0.4c4.4-1.9,5.5-7,4.3-9.8    L31.7,28.8z"></path>
+		<path class="st3" d="M11,33.6c0,0-7.5,4.6-2.9,4.6s11.6-0.7,12,0.8c0.4,1.4-9.3,2.1-6.9,3.5s8.6-0.3,8.6-0.3s-9.8,3.1-11,0.5    c-0.4-1.5,2.2-1.7,1.9-2.2c-0.8-1.7-6.9,0.5-9.3-2.2C1,35.4,11,33.6,11,33.6z"></path>
+	</g>
+	<g>
+		<rect class="st4" width="52" height="52"></rect>
+	</g>
+</g>
+</svg>

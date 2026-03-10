@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+
+@layer base {
+    @font-face {
+        font-family: 'URWDIN';
+        font-style: normal;
+        font-weight: normal;
+        src: url(/resources/platform/font/URWDIN-Medium.woff) format('woff2');
+    }
+}

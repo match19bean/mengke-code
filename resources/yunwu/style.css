@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+
+.menu-lev-1 {
+    @apply block py-2 pl-3 pr-4 text-white hover:text-lime-300 rounded border-b border-gray-100 lg:border-0 lg:p-0;
+}
+
+.flex-shrink {
+    flex-shrink: 1;
+}
+
+.text-gray-800 {
+    --tw-text-opacity: 1;
+    color: rgb(50 50 50 / var(--tw-text-opacity));
+}
+
+.border-l-3 {
+    border-left-width: 3px;
+}
+
+.border-red-600 {
+    --tw-border-opacity: 1;
+    border-color: rgb(220 38 38 / var(--tw-border-opacity));
+}
+
+.bg-primary\/\[0\.08\]{
+    background-color: rgb(55 88 249 / 0.08);
+}
+
+.fadeInUp {
+    -webkit-animation-name: fadeInUp;
+    animation-name: fadeInUp;
+}

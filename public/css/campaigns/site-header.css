@@ -1,0 +1,211 @@
+.campaign-site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    border-bottom: 1px solid #e6e3df;
+    background: #f4f1ef;
+}
+
+.campaign-site-header__inner {
+    box-sizing: border-box;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 18px;
+}
+
+.campaign-site-header__spacer {
+    height: 84px;
+}
+
+.campaign-site-header__logo-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.campaign-site-header__logo {
+    display: block;
+    width: 132px;
+    height: auto;
+}
+
+.campaign-site-header__logo-text {
+    color: #1f1f1f;
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 700;
+}
+
+.campaign-site-header__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    min-width: 0;
+}
+
+.campaign-site-header__nav-link {
+    color: #332f2f;
+    text-decoration: none;
+    font-size: 1.95rem;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.campaign-site-header__nav-link.is-active {
+    color: #d1682b;
+    font-weight: 700;
+}
+
+.campaign-site-header__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.campaign-site-header__search-form {
+    display: flex;
+    align-items: center;
+}
+
+.campaign-site-header__search-label {
+    display: inline-flex;
+    align-items: center;
+}
+
+.campaign-site-header__search-input {
+    width: 0;
+    opacity: 0;
+    border: 0;
+    background: transparent;
+    transition: width 0.2s ease, opacity 0.2s ease;
+    font-size: 0.95rem;
+    color: #111827;
+}
+
+.campaign-site-header__search-form:focus-within .campaign-site-header__search-input {
+    width: 140px;
+    opacity: 1;
+    margin-right: 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    padding: 6px 10px;
+    background: #ffffff;
+}
+
+.campaign-site-header__icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    color: #2f2f2f;
+    text-decoration: none;
+}
+
+.campaign-site-header__icon-btn svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.campaign-site-header__icon-btn:hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.campaign-site-header__cart-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #d1682b;
+    color: #ffffff;
+    font-size: 0.7rem;
+    line-height: 18px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.campaign-site-header__cart-badge.is-hidden {
+    display: none;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+@media (max-width: 1024px) {
+    .campaign-site-header__inner {
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+            "logo actions"
+            "nav nav";
+        gap: 10px 16px;
+    }
+
+    .campaign-site-header__logo-link {
+        grid-area: logo;
+    }
+
+    .campaign-site-header__actions {
+        grid-area: actions;
+    }
+
+    .campaign-site-header__nav {
+        grid-area: nav;
+        justify-content: flex-start;
+        overflow-x: auto;
+        gap: 20px;
+        padding-bottom: 2px;
+    }
+
+    .campaign-site-header__nav-link {
+        font-size: 1.2rem;
+    }
+
+    .campaign-site-header__spacer {
+        height: 108px;
+    }
+}
+
+@media (max-width: 640px) {
+    .campaign-site-header__inner {
+        padding: 8px 12px;
+    }
+
+    .campaign-site-header__logo {
+        width: 104px;
+    }
+
+    .campaign-site-header__nav-link {
+        font-size: 1rem;
+    }
+
+    .campaign-site-header__search-form:focus-within .campaign-site-header__search-input {
+        width: 110px;
+    }
+
+    .campaign-site-header__spacer {
+        height: 96px;
+    }
+}

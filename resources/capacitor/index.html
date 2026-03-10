@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>解鎖</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f6f8;
+            color: #1f2937;
+        }
+
+        .shell {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .app-subtitle {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 6px;
+            color: #6b7280;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        button {
+            appearance: none;
+            border: none;
+            background: #111827;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button.ghost {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .error {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #b91c1c;
+        }
+
+        .bookshelf-view {
+            background: transparent;
+            box-shadow: none;
+            padding: 0;
+            margin-bottom: 0;
+        }
+
+        .bookshelf-screen {
+            display: grid;
+            gap: 18px;
+        }
+
+        .bookshelf-topbar {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .bookshelf-title-stack {
+            display: grid;
+            gap: 6px;
+        }
+
+        .bookshelf-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #d55928;
+        }
+
+        .bookshelf-title {
+            margin: 0;
+            font-size: 28px;
+            line-height: 1.15;
+            color: #0f172a;
+        }
+
+        .bookshelf-description {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .bookshelf-topbar-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .bookshelf-refresh-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .bookshelf-refresh-button.is-loading .refresh-spinner {
+            display: inline-block;
+        }
+
+        .bookshelf-status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 22px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .status-badge {
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .status-badge.online {
+            background: #e0f2fe;
+            color: #075985;
+            border-color: #bae6fd;
+        }
+
+        .status-badge.offline {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .bookshelf-refresh {
+            color: #94a3b8;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 18px;
+        }
+
+        .refresh-spinner {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            border: 2px solid rgba(148, 163, 184, 0.4);
+            border-top-color: #94a3b8;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        .bookshelf-refresh.is-loading .refresh-spinner {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .bookshelf-summary-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .bookshelf-summary-card {
+            border-radius: 18px;
+            padding: 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+        }
+
+        .bookshelf-summary-label {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .bookshelf-summary-value {
+            margin-top: 8px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .bookshelf-summary-meta {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .bookshelf-offline-summary {
+            display: grid;
+            gap: 10px;
+            border-radius: 20px;
+            padding: 16px 18px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+        }
+
+        .bookshelf-offline-summary-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .bookshelf-offline-summary-title {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .bookshelf-offline-summary-description {
+            font-size: 12px;
+            color: rgba(226, 232, 240, 0.78);
+        }
+
+        .bookshelf-offline-metrics {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .bookshelf-offline-metric {
+            border-radius: 14px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .bookshelf-offline-metric-label {
+            font-size: 11px;
+            color: rgba(226, 232, 240, 0.68);
+        }
+
+        .bookshelf-offline-metric-value {
+            margin-top: 6px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .bookshelf-hero {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: minmax(120px, 140px) minmax(0, 1fr);
+            border-radius: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff7ed 0%, #ffffff 55%, #f8fafc 100%);
+            border: 1px solid rgba(245, 158, 11, 0.18);
+            box-shadow: 0 22px 48px rgba(217, 89, 40, 0.12);
+        }
+
+        .bookshelf-hero-cover-wrap {
+            position: relative;
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #e2e8f0;
+            align-self: start;
+        }
+
+        .bookshelf-hero-cover {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            display: block;
+        }
+
+        .bookshelf-hero-content {
+            display: grid;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .bookshelf-hero-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #d55928;
+        }
+
+        .bookshelf-hero-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #0f172a;
+        }
+
+        .bookshelf-hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .bookshelf-hero-description {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #64748b;
+        }
+
+        .bookshelf-badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bookshelf-mini-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 24px;
+            border-radius: 999px;
+            padding: 0 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .bookshelf-mini-badge.is-reading {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .bookshelf-mini-badge.is-complete {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .bookshelf-progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.28);
+            overflow: hidden;
+        }
+
+        .bookshelf-progress-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #d55928 0%, #fb923c 100%);
+        }
+
+        .bookshelf-progress-caption {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .bookshelf-hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .bookshelf-section {
+            display: grid;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+        }
+
+        .bookshelf-section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .bookshelf-section-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .bookshelf-section-header p {
+            margin: 6px 0 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .bookshelf-recent-track {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(190px, 72%);
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scroll-snap-type: x proximity;
+        }
+
+        .bookshelf-recent-track::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .bookshelf-recent-track::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.45);
+        }
+
+        .book-card {
+            position: relative;
+            border-radius: 18px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .book-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(15, 23, 42, 0.1);
+            border-color: rgba(213, 89, 40, 0.3);
+        }
+
+        .book-card.is-disabled {
+            cursor: not-allowed;
+            opacity: 0.82;
+        }
+
+        .book-cover-wrap {
+            position: relative;
+            width: 92px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .book-cover {
+            width: 92px;
+            height: 124px;
+            border-radius: 0;
+            object-fit: cover;
+            background: #e2e8f0;
+            display: block;
+        }
+
+        .book-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .book-title-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .book-progress {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .book-offline-row,
+        .book-library-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .book-offline-state {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            border-radius: 999px;
+            padding: 0 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .book-offline-state.is-downloaded {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .book-offline-state.is-partial {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .book-offline-state.is-not-downloaded,
+        .book-offline-state.is-pending {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .book-offline-meta {
+            font-size: 11px;
+            color: #64748b;
+            line-height: 1.45;
+            min-height: 1.45em;
+        }
+
+        .book-offline-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .book-download-action,
+        .book-offline-action,
+        .book-primary-action {
+            padding: 8px 12px;
+            font-size: 11px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .book-download-action {
+            background: #111827;
+            color: #fff;
+        }
+
+        .book-primary-action {
+            background: #d55928;
+            color: #fff;
+        }
+
+        .bookshelf-controls {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: minmax(0, 1.6fr) minmax(120px, 0.7fr) minmax(120px, 0.7fr);
+        }
+
+        .bookshelf-control {
+            display: grid;
+            gap: 6px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .bookshelf-library-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .bookshelf-library-card {
+            display: grid;
+            grid-template-columns: 92px minmax(0, 1fr);
+            gap: 14px;
+            padding: 14px;
+        }
+
+        .bookshelf-library-body {
+            display: grid;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .bookshelf-library-meta {
+            display: grid;
+            gap: 8px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .bookshelf-library-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bookshelf-recent-card {
+            display: grid;
+            gap: 10px;
+            padding: 12px;
+            scroll-snap-align: start;
+        }
+
+        .bookshelf-recent-card .book-cover-wrap,
+        .bookshelf-recent-card .book-cover {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 3 / 4;
+        }
+
+        .bookshelf-empty-state {
+            margin-top: 0;
+            padding: 18px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            text-align: center;
+        }
+
+        .offline-banner {
+            margin-bottom: 16px;
+            border-radius: 12px;
+            padding: 10px 14px;
+            background: #1f2937;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .offline-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            border-radius: 999px;
+            padding: 4px 10px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #fef3c7;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+        }
+
+        @media (max-width: 900px) {
+            .bookshelf-summary-grid,
+            .bookshelf-offline-metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .bookshelf-controls {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .shell {
+                padding: 16px;
+            }
+
+            .bookshelf-topbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .bookshelf-topbar-actions {
+                justify-content: space-between;
+            }
+
+            .bookshelf-title {
+                font-size: 24px;
+            }
+
+            .bookshelf-summary-grid,
+            .bookshelf-offline-metrics {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .bookshelf-hero {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .bookshelf-hero-cover-wrap {
+                width: min(180px, 48vw);
+            }
+
+            .bookshelf-recent-track {
+                grid-auto-columns: minmax(190px, 82%);
+            }
+
+            .bookshelf-library-card {
+                grid-template-columns: 84px minmax(0, 1fr);
+                gap: 12px;
+            }
+
+            .book-cover-wrap,
+            .book-cover {
+                width: 84px;
+                height: 112px;
+            }
+        }
+
+        .viewer {
+            min-height: 70vh;
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
+        }
+
+        .reader-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .reader-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .reader-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .reader-subtitle {
+            font-size: 12px;
+            color: #64748b;
+            word-break: break-all;
+        }
+
+        .sync-status {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .login-card {
+            max-width: 520px;
+            margin: 0 auto 20px;
+        }
+
+        #login-form {
+            max-width: 360px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .reader-ui-hidden .app-header,
+        .reader-ui-hidden #offline-banner,
+        .reader-ui-hidden #view-reader .reader-toolbar {
+            display: none;
+        }
+
+        body.app-reader-view .app-header,
+        body.app-reader-view #offline-banner,
+        body.app-reader-view #view-reader .reader-toolbar {
+            display: none;
+        }
+
+        body.app-reader-view .shell {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.app-reader-view #view-reader {
+            width: 100%;
+            margin: 0;
+        }
+
+        .reader-watermark {
+            position: fixed;
+            inset: 0;
+            z-index: 9800;
+            pointer-events: none;
+            overflow: hidden;
+            box-sizing: border-box;
+            padding: 8px;
+        }
+
+        .reader-watermark-grid {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: max(var(--reader-watermark-gap, 160px), 160px);
+            justify-items: center;
+            align-items: center;
+            align-content: space-evenly;
+            opacity: var(--reader-watermark-opacity, 0.16);
+            transform: rotate(var(--reader-watermark-angle, -20deg))
+                translate(var(--reader-watermark-offset-x, 0px), var(--reader-watermark-offset-y, 0px));
+        }
+
+        .reader-watermark-mark {
+            color: rgb(15 23 42 / 0.72);
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.45;
+            letter-spacing: 0.04em;
+            white-space: pre-line;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            display: block;
+            width: min(64vw, 220px);
+            text-transform: uppercase;
+            user-select: none;
+            text-align: left;
+        }
+
+        @media (max-width: 1024px) {
+            .reader-watermark-grid {
+                grid-template-columns: repeat(2, minmax(260px, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .reader-watermark-grid {
+                grid-template-columns: repeat(1, minmax(180px, 1fr));
+                gap: max(var(--reader-watermark-gap, 160px), 200px);
+            }
+
+            .reader-watermark-mark {
+                width: min(72vw, 210px);
+            }
+        }
+
+        .capture-shield {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        #capture-shield[hidden] {
+            display: none !important;
+        }
+
+        .capture-shield-card {
+            max-width: 360px;
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.95);
+            color: #f8fafc;
+            padding: 20px;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.5);
+            text-align: center;
+        }
+
+        .capture-shield-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .capture-shield-message {
+            font-size: 13px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .diagnostics-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 10020;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .diagnostics-panel[hidden] {
+            display: none !important;
+        }
+
+        .diagnostics-panel-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(2px);
+        }
+
+        .diagnostics-panel-card {
+            position: relative;
+            width: min(720px, 100%);
+            max-height: min(78vh, 760px);
+            overflow: auto;
+            border-radius: 20px;
+            background: #0f172a;
+            color: #e2e8f0;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+            padding: 20px;
+        }
+
+        .diagnostics-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .diagnostics-panel-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .diagnostics-panel-subtitle {
+            margin-top: 4px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .diagnostics-close {
+            background: rgba(148, 163, 184, 0.14);
+            color: #f8fafc;
+        }
+
+        .diagnostics-content {
+            display: grid;
+            gap: 12px;
+        }
+
+        .diagnostics-section {
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 14px;
+            padding: 14px;
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .diagnostics-section-title {
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .diagnostics-row {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 8px;
+            align-items: start;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .diagnostics-row + .diagnostics-row {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .diagnostics-label {
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .diagnostics-value {
+            color: #e2e8f0;
+            word-break: break-word;
+        }
+
+        .diagnostics-value pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header class="app-header">
+        <div>
+            <div class="app-title">解鎖</div>
+            <div class="app-subtitle">App Demo</div>
+        </div>
+        <div id="app-status" class="app-subtitle">尚未登入</div>
+    </header>
+    <div id="offline-banner" class="offline-banner" hidden>
+        離線模式：僅能閱讀已下載的書籍，部分功能暫停同步。
+    </div>
+
+    <section id="view-login" class="card view login-card">
+        <h1>登入</h1>
+        <form id="login-form" class="grid">
+            <div>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" value="demo@aitehub.com" autocomplete="username" />
+            </div>
+            <div>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" value="03561906" autocomplete="current-password" />
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 8px">
+                <button type="submit">登入</button>
+            </div>
+        </form>
+        <div id="login-error" class="error" hidden></div>
+    </section>
+
+    <section id="view-bookshelf" class="view bookshelf-view" hidden>
+        <div class="bookshelf-screen">
+            <div class="bookshelf-topbar">
+                <div class="bookshelf-title-stack">
+                    <div class="bookshelf-eyebrow">App Library</div>
+                    <h1 class="bookshelf-title">電子書書櫃</h1>
+                    <p class="bookshelf-description">快速回到最近閱讀與已下載內容</p>
+                </div>
+                <div class="bookshelf-topbar-actions">
+                    <button id="bookshelf-refresh-button" class="bookshelf-refresh-button ghost" type="button">
+                        <span class="refresh-spinner" aria-hidden="true"></span>
+                        <span class="refresh-text">更新</span>
+                    </button>
+                    <button id="logout-button" class="ghost" type="button">登出</button>
+                </div>
+            </div>
+            <div class="bookshelf-status-row">
+                <span id="bookshelf-connection" class="status-badge"></span>
+                <span id="bookshelf-refresh" class="bookshelf-refresh" hidden>
+                    <span class="refresh-spinner" aria-hidden="true"></span>
+                    <span class="refresh-text">下拉更新</span>
+                </span>
+            </div>
+            <div id="bookshelf-notice" class="error" hidden></div>
+            <div id="bookshelf-summary" class="bookshelf-summary-grid"></div>
+            <div id="bookshelf-offline-summary" class="bookshelf-offline-summary" hidden></div>
+            <section id="continue-reading" class="bookshelf-hero" hidden></section>
+            <section id="bookshelf-recent-section" class="bookshelf-section" hidden>
+                <div class="bookshelf-section-header">
+                    <div>
+                        <h2>最近閱讀</h2>
+                        <p>回到最近開啟且尚未完成的書籍</p>
+                    </div>
+                </div>
+                <div id="bookshelf-recent-list" class="bookshelf-recent-track"></div>
+            </section>
+            <section class="bookshelf-section">
+                <div class="bookshelf-section-header">
+                    <div>
+                        <h2>全部書籍</h2>
+                        <p>以關鍵字、續讀狀態或離線狀態快速整理</p>
+                    </div>
+                </div>
+                <div class="bookshelf-controls">
+                    <label class="bookshelf-control" for="bookshelf-search">
+                        <span>搜尋</span>
+                        <input id="bookshelf-search" type="search" placeholder="搜尋書名或章節" />
+                    </label>
+                    <label class="bookshelf-control" for="bookshelf-scope">
+                        <span>範圍</span>
+                        <select id="bookshelf-scope">
+                            <option value="all">全部</option>
+                            <option value="continue">續讀中</option>
+                            <option value="downloaded">已下載</option>
+                        </select>
+                    </label>
+                    <label class="bookshelf-control" for="bookshelf-sort">
+                        <span>排序</span>
+                        <select id="bookshelf-sort">
+                            <option value="recent">最近閱讀</option>
+                            <option value="progress">進度</option>
+                            <option value="title">書名</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="bookshelf-empty" class="hint bookshelf-empty-state" hidden>目前沒有可閱讀的電子書</div>
+                <div id="bookshelf-list" class="bookshelf-library-list"></div>
+            </section>
+        </div>
+    </section>
+
+    <section id="view-reader" class="view" hidden>
+        <div class="card reader-toolbar">
+            <div class="reader-meta">
+                <div id="reader-title" class="reader-title">閱讀器</div>
+                <div id="reader-subtitle" class="reader-subtitle"></div>
+            </div>
+            <div id="reader-sync" class="sync-status"></div>
+        </div>
+        <div id="reader-error" class="error" hidden></div>
+        <div class="viewer" id="reader-host"></div>
+    </section>
+</div>
+
+<div id="reader-watermark" class="reader-watermark" hidden>
+    <div id="reader-watermark-grid" class="reader-watermark-grid"></div>
+</div>
+
+<div id="capture-shield" class="capture-shield" hidden>
+    <div class="capture-shield-card">
+        <div class="capture-shield-title">內容保護中</div>
+        <div id="capture-shield-message" class="capture-shield-message">偵測到螢幕錄影，內容已暫時隱藏。</div>
+    </div>
+</div>
+
+<div id="diagnostics-panel" class="diagnostics-panel" hidden>
+    <div class="diagnostics-panel-backdrop" data-diagnostics-close="true"></div>
+    <div class="diagnostics-panel-card">
+        <div class="diagnostics-panel-header">
+            <div>
+                <div class="diagnostics-panel-title">Reader Diagnostics</div>
+                <div class="diagnostics-panel-subtitle">長按右上角狀態文字可再次開啟</div>
+            </div>
+            <button id="diagnostics-close" class="diagnostics-close ghost" type="button">關閉</button>
+        </div>
+        <div id="diagnostics-content" class="diagnostics-content"></div>
+    </div>
+</div>
+
+<script type="module" src="/resources/capacitor/main.js"></script>
+</body>
+</html>

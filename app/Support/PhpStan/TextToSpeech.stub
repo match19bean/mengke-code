@@ -1,0 +1,63 @@
+<?php
+
+namespace Lalalili\TextToSpeech\Models {
+
+    use Illuminate\Database\Eloquent\Model;
+
+    /**
+     * @property int $id
+     * @property string $driver
+     * @property string $status
+     * @property string|null $url
+     * @property string|null $disk
+     * @property string|null $path
+     * @property array<string, mixed> $meta
+     * @property int $retry_count
+     * @property bool $cache_hit
+     * @property int $character_count
+     * @property int $estimated_cost_micros
+     * @property int $requests_count
+     * @property int $success_count
+     * @property int $failed_count
+     * @property int $retry_requests_count
+     * @property int $retry_count_sum
+     * @property int $cache_hit_count
+     * @property int $character_count_sum
+     * @property int $estimated_cost_micros_sum
+     */
+    class TextToSpeechRequest extends Model
+    {
+    }
+
+    /**
+     * @property \DateTimeInterface $date
+     * @property string $driver
+     * @property int $requests_count
+     * @property int $success_count
+     * @property int $failed_count
+     * @property int $retry_requests_count
+     * @property int $retry_count_sum
+     * @property int $cache_hit_count
+     * @property int $character_count_sum
+     * @property int $estimated_cost_micros_sum
+     */
+    class TextToSpeechDailyMetric extends Model
+    {
+    }
+
+    /**
+     * @property \DateTimeInterface $month
+     * @property string $driver
+     * @property int $requests_count
+     * @property int $success_count
+     * @property int $failed_count
+     * @property int $retry_requests_count
+     * @property int $retry_count_sum
+     * @property int $cache_hit_count
+     * @property int $character_count_sum
+     * @property int $estimated_cost_micros_sum
+     */
+    class TextToSpeechMonthlyMetric extends Model
+    {
+    }
+}

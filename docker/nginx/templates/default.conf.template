@@ -1,0 +1,46 @@
+server {
+    listen  80  default_server;
+    server_name ${SERVER_NAME};
+
+    # HTTP 入口也反代到應用，避免只跑到 Nginx 預設 404
+    location / {
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $http_host; # 保留原始 Host:port，避免資源網址遺失埠號
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_pass http://${APP_SERVICE};
+    }
+}
+
+server {
+    listen  443 ssl default_server;
+    server_name ${SERVER_NAME};
+
+    # Self signed certificates
+    # Don't use them in a production server!
+    ssl_certificate     /etc/nginx/certs/server.pem;
+    ssl_certificate_key /etc/nginx/certs/server.key;
+
+    # 關鍵：放大請求體
+    client_max_body_size ${CLIENT_MAX_BODY_SIZE};
+
+    # 可選：避免大檔上傳時過早逾時
+    client_body_timeout 300s;
+    send_timeout 300s;
+
+    proxy_buffer_size       128k;
+    proxy_buffers           8 256k;
+    proxy_busy_buffers_size 256k;
+
+    location / {
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $http_host; # 保留原始 Host:port，避免資源網址遺失埠號
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_pass	http://${APP_SERVICE};
+    }
+}

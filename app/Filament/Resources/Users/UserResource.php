@@ -74,7 +74,7 @@ class UserResource extends Resource
                     ->required()
                     ->relationship(name: 'company', titleAttribute: 'name')
                     ->label(trans('cruds.company.title'))
-                    ->visible($authUser->is_platform_staff)
+                    ->visible($authUser->isPlatformStaff())
                     ->default($authUser->company_id)
                     ->preload()
                     ->columnSpan(2),
@@ -276,22 +276,7 @@ class UserResource extends Resource
                                 ->success()
                                 ->send();
                         })->hidden(function (User $record) use ($authUser) {
-                            return ! $authUser->is_platform_staff || $authUser->getKey() !== $record->getKey();
-                        }),
-                    Action::make('resetMfa')
-                        ->label('清除 MFA')
-                        ->requiresConfirmation()
-                        ->defaultColor('danger')
-                        ->icon('heroicon-o-trash')
-                        ->visible(function (User $record): bool {
-                            $authUser = auth()->user();
-
-                            return $authUser?->hasRole(RolesEnum::SUPER_ADMIN->value) === true
-                                && filled($record->getAppAuthenticationSecret());
-                        })
-                        ->action(function (User $record): void {
-                            $record->saveAppAuthenticationSecret(null);
-                            $record->saveAppAuthenticationRecoveryCodes(null);
+                            return ! $authUser->isPlatformStaff() || $authUser->getKey() !== $record->getKey();
                         }),
 //                    Tables\Actions\Action::make('清空課程購買')
 //                        ->icon('heroicon-o-trash')
@@ -306,7 +291,7 @@ class UserResource extends Resource
 //                                ->success()
 //                                ->send();
 //                        })->hidden(function ($record) {
-//                            return  !auth()->user()->is_platform_staff || auth()->id() !== $record->id;
+//                            return  !auth()->user()->isPlatformStaff() || auth()->id() !== $record->id;
 //                        }),
                 ])
             )
@@ -353,7 +338,7 @@ class UserResource extends Resource
             return $builder->whereRaw('1 = 0');
         }
 
-        if (! $user->is_platform_staff) {
+        if (! $user->isPlatformStaff()) {
             $builder->where('company_id', $user->company_id);
         }
 

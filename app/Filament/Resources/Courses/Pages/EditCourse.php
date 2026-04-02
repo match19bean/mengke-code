@@ -123,7 +123,7 @@ class EditCourse extends EditRecord
                         return false;
                     }
 
-                    return $user->hasAnyRole([RolesEnum::ADMIN, RolesEnum::SUPER_ADMIN]) && $user->is_platform_staff;
+                    return $user->hasAnyRole([RolesEnum::ADMIN, RolesEnum::SUPER_ADMIN]);
                 }),
         ];
     }

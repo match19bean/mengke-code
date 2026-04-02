@@ -3,9 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
-use App\Http\Middleware\ImpersonationSkipsMultiFactor;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -130,15 +128,6 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->emailVerification()
             ->profile()
-            ->multiFactorAuthentication(
-                providers: fn (): array => [
-                    AppAuthentication::make()
-                        ->recoverable()
-                        ->brandName(config('app.name')),
-                ],
-                isRequired: fn (): bool => config('project.mfa_required'),
-            )
-            ->multiFactorAuthenticationRequiredMiddlewareName(ImpersonationSkipsMultiFactor::class)
             ->colors([
                 'danger'   => Color::Red,
                 'gray'     => Color::Zinc,
@@ -176,7 +165,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                ImpersonationSkipsMultiFactor::class,
             ])
             ->plugins([
                 FilamentShieldPlugin::make(),

@@ -23,9 +23,7 @@ class ListNews extends ListRecords
     {
         $categories = NewsCategory::with('company')->where('active', 1)->get(['id', 'name', 'company_id']);
         $user = auth()->user();
-        if ($user && ! $user->is_platform_staff) {
-            $categories = $categories->where('company_id', $user->company_id);
-        }
+
         $models = static::getResource()::getEloquentQuery();
 
         $tabs = [];

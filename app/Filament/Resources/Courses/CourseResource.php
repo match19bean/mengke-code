@@ -60,7 +60,7 @@ class CourseResource extends Resource
             return false;
         }
 
-        return $user->can_access_e_c && $user->can('ViewAny:Course');
+        return $user->can('ViewAny:Course');
     }
 
     public static function getModelLabel(): string
@@ -451,10 +451,6 @@ class CourseResource extends Resource
         //            ]);
 
         $user = auth()->user();
-
-        if ($user && ! $user->is_platform_staff) {
-            $builder->where('company_id', $user->company_id);
-        }
 
         return $builder;
     }

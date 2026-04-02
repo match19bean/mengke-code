@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
                 [
                     'ulid'              => (string) Str::ulid(),
                     'name'              => 'admin',
-                    'email'             => 'admin@aitehub.test',
+                    'email'             => 'admin@cuteclass.test',
                     'password'          => bcrypt('1qazXSW@'),
                     'email_verified_at' => now(),
                     'company_id'        => 1,

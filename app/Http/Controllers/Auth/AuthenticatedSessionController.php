@@ -36,10 +36,6 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        if (config('project.mfa_required')) {
-            $request->session()->put('filament_admin_mfa_passed', false);
-        }
-
         $redirectPath = UrlHelper::toRelativeIfSameHost(
             $request,
             $request->session()->pull('url.intended')

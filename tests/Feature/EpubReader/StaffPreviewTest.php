@@ -25,7 +25,7 @@ it('identifies platform staff with update permission', function () {
     $staff->assignRole(RolesEnum::ADMIN);
     $staff->givePermissionTo('Update:Product');
 
-    expect($staff->is_platform_staff)->toBeTrue();
+    expect($staff->isPlatformStaff())->toBeTrue();
 
     $this->actingAs($staff)
         ->get(route('epub-reader.reader', ['ebookableId' => $product->id], absolute: false))
@@ -47,7 +47,7 @@ it('identifies platform staff without update permission', function () {
     $staff->roles->each(fn ($role) => $role->revokePermissionTo('Update:Product'));
     $staff->revokePermissionTo('Update:Product');
 
-    expect($staff->is_platform_staff)->toBeTrue();
+    expect($staff->isPlatformStaff())->toBeTrue();
     expect($staff->can('Update:Product'))->toBeFalse();
 
     $this->actingAs($staff)
@@ -71,7 +71,7 @@ it('identifies non-staff with update permission as false', function () {
     $user->assignRole(RolesEnum::ADMIN);
     $user->givePermissionTo('Update:Product');
 
-    expect($user->is_platform_staff)->toBeFalse();
+    expect($user->isPlatformStaff())->toBeFalse();
     expect($user->can('Update:Product'))->toBeTrue();
 
     $this->actingAs($user)

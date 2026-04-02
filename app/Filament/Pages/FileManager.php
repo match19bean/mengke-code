@@ -30,6 +30,6 @@ class FileManager extends Page
             return false;
         }
 
-        return $user->can_access_e_c && $user->can('ViewAny:Folder');
+        return $user->can('ViewAny:Folder');
     }
 }

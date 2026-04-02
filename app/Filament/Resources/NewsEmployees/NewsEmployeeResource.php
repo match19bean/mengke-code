@@ -68,7 +68,7 @@ class NewsEmployeeResource extends Resource
     public static function form(Schema $schema): Schema
     {
         $user = auth()->user();
-        $isPlatformStaff = (bool) ($user?->is_platform_staff);
+
         $companyId = $user?->company_id;
 
         return $schema
@@ -77,7 +77,7 @@ class NewsEmployeeResource extends Resource
                     ->label(trans('cruds.company.title'))
                     ->required()
                     ->relationship(name: 'company', titleAttribute: 'name')
-                    ->visible($isPlatformStaff)
+
                     ->default($companyId)
                     ->preload()
                     ->live(),
@@ -251,9 +251,7 @@ class NewsEmployeeResource extends Resource
         //            ]);
 
         $user = auth()->user();
-        if ($user && ! $user->is_platform_staff) {
-            $builder->where('company_id', $user->company_id);
-        }
+
 
         return $builder;
     }

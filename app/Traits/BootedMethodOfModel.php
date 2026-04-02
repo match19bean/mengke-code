@@ -40,7 +40,7 @@ trait BootedMethodOfModel
         if ($user instanceof User) {
             $userId = $user->id;
             $companyId = $user->company_id;
-            $hasGlobalAccess = $user->is_platform_staff;
+            $hasGlobalAccess = $user->isPlatformStaff();
 
             static::creating(function ($model) use ($userId, $companyId, $hasGlobalAccess) {
                 $model->created_by = $userId;

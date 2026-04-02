@@ -37,7 +37,7 @@ class FilamentCommentResource extends Resource
             return false;
         }
 
-        return $user->is_platform_staff && $user->can('ViewAny:FilamentComment');
+        return $user->can('ViewAny:FilamentComment');
     }
 
     public static function getModelLabel(): string

@@ -30,7 +30,7 @@ class ReportResource extends Resource
             return false;
         }
 
-        return $user->can_access_e_c && $user->can('ViewAny:Report');
+        return $user->can('ViewAny:Report');
     }
 
     public static function table(Table $table): Table
@@ -132,7 +132,7 @@ class ReportResource extends Resource
         }
 
         // 若需要管理員看到全部，可改用權限判斷
-        if ($user->is_platform_staff) {
+        if ($user->isPlatformStaff()) {
             return Report::query()->latest();
         }
 

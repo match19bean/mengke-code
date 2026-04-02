@@ -17,8 +17,6 @@ use Cog\Contracts\Love\Reacterable\Models\Reacterable as ReacterableInterface;
 use Cog\Laravel\Love\Reacterable\Models\Traits\Reacterable;
 use Database\Factories\UserFactory;
 use DateTimeInterface;
-use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
-use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -46,17 +44,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Company|null $company
  * @property-read bool $is_super_admin
  * @property-read bool $isSuperAdmin
- * @property-read bool $is_platform_admin
- * @property-read bool $isPlatformAdmin
- * @property-read bool $is_platform_editor
- * @property-read bool $isPlatformEditor
- * @property-read bool $is_platform_staff
- * @property-read bool $isPlatformStaff
- * @property array<string>|null $app_authentication_recovery_codes
  * @property mixed $birthday
  * @property-read User|null $createdUser
  * @property-read string $avatar_url
- * @property-read bool $can_access_e_c
  * @property-read bool $can_access_forum
  * @property-read int $total_points
  * @property-read \Cog\Laravel\Love\Reacter\Models\Reacter|null $loveReacter
@@ -91,9 +81,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @mixin \Eloquent
  */
 #[ObservedBy([UserObserver::class])]
-class User extends Authenticatable implements FilamentUser, HasMedia, MustVerifyEmail, ReacterableInterface, HasAppAuthentication, HasAppAuthenticationRecovery
+class User extends Authenticatable implements FilamentUser, HasMedia, MustVerifyEmail, ReacterableInterface
 {
-    use BootedMethodOfModel;
     use HasUlid;
     use DefaultMediaConversion;
     use HasApiTokens;
@@ -115,8 +104,6 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
     protected $hidden = [
         'password',
         'remember_token',
-        'app_authentication_secret',
-        'app_authentication_recovery_codes'
     ];
 
     /**
@@ -130,8 +117,6 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
             'email_verified_at'                 => 'datetime',
             'password'                          => 'hashed',
             'birthday'                          => EncryptedDate::class,
-            'app_authentication_secret'         => 'encrypted',
-            'app_authentication_recovery_codes' => 'encrypted:array',
         ];
     }
 
@@ -143,83 +128,6 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
     protected $appends = ['avatar_url'];
 
     protected $guarded = [];
-
-    /**
-     * @return HasOne<Merchant, User>
-     */
-    public function merchant(): HasOne
-    {
-        /** @var HasOne<Merchant, User> $relation */
-        $relation = $this->hasOne(Merchant::class);
-
-        return $relation;
-    }
-
-    /**
-     * @return BelongsTo<Company, User>
-     */
-    public function company(): BelongsTo
-    {
-        /** @var BelongsTo<Company, User> $relation */
-        $relation = $this->belongsTo(Company::class);
-
-        return $relation;
-    }
-
-    /**
-     * @return HasMany<Coupon, User>
-     */
-    public function coupons(): HasMany
-    {
-        /** @var HasMany<Coupon, User> $relation */
-        $relation = $this->hasMany(Coupon::class);
-
-        return $relation;
-    }
-
-    /**
-     * @return HasMany<Point, User>
-     */
-    public function pointsTransactionRecord(): HasMany
-    {
-        /** @var HasMany<Point, User> $relation */
-        $relation = $this->hasMany(Point::class);
-
-        return $relation;
-    }
-
-    /**
-     * @return BelongsToMany<Product, User>
-     */
-    public function products(): BelongsToMany
-    {
-        /** @var BelongsToMany<Product, User> $relation */
-        $relation = $this->belongsToMany(Product::class)->withPivot('pages_read', 'bookmarks', 'highlights', 'settings');
-
-        return $relation;
-    }
-
-    /**
-     * @return HasMany<ProductUser, User>
-     */
-    public function purchasedProducts(): HasMany
-    {
-        /** @var HasMany<ProductUser, User> $relation */
-        $relation = $this->hasMany(ProductUser::class, 'user_id');
-
-        return $relation;
-    }
-
-    /**
-     * @return HasMany<Order, User>
-     */
-    public function orders(): HasMany
-    {
-        /** @var HasMany<Order, User> $relation */
-        $relation = $this->hasMany(Order::class);
-
-        return $relation;
-    }
 
     /**
      * @return MorphMany<Media, User>
@@ -250,63 +158,6 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
         );
     }
 
-    /**
-     * @return Attribute<bool, never>
-     */
-    /**
-     * @return Attribute<bool, never>
-     */
-    protected function isPlatformAdmin(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): bool => $this->hasRole(RolesEnum::ADMIN)
-                && in_array($this->company?->slug, ['platform', 'unlocking', 'aitehub'], true)
-        );
-    }
-
-    /**
-     * @return Attribute<bool, never>
-     */
-    /**
-     * @return Attribute<bool, never>
-     */
-    protected function isPlatformEditor(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): bool => $this->hasRole(RolesEnum::EDITOR)
-                && in_array($this->company?->slug, ['platform', 'unlocking', 'aitehub'], true)
-        );
-    }
-
-    /**
-     * @return Attribute<bool, never>
-     */
-    /**
-     * @return Attribute<bool, never>
-     */
-    protected function isPlatformStaff(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): bool => $this->hasAnyRole(RolesEnum::SUPER_ADMIN, RolesEnum::ADMIN, RolesEnum::EDITOR)
-                && in_array($this->company?->slug, ['platform', 'unlocking', 'aitehub'], true)
-        );
-    }
-
-    public function getCanAccessForumAttribute(): bool
-    {
-        $companyType = $this->company?->type;
-
-        if ($companyType === null) {
-            return false;
-        }
-
-        return in_array($companyType, [CompanyTypeEnum::FORUM, CompanyTypeEnum::EC], true);
-    }
-
-    public function getCanAccessECAttribute(): bool
-    {
-        return $this->company?->type === CompanyTypeEnum::EC;
-    }
 
     /**
      * 取得用戶的 Avatar URL。
@@ -318,43 +169,6 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
             : '/assets/img/celebrities/blank.png';
     }
 
-    public function getTotalPointsAttribute(): int
-    {
-        return $this->gift_points + $this->buy_points;
-    }
-
-    /**
-     * @return HasMany<Purchase, User>
-     */
-    public function purchased(): HasMany
-    {
-        /** @var HasMany<Purchase, User> $relation */
-        $relation = $this->hasMany(Purchase::class, 'user_id');
-
-        return $relation;
-    }
-
-    public function hasPurchased(Course|SerialChapter|CourseChapter $item): bool
-    {
-        return $this->purchased()
-            ->where('purchasable_type', get_class($item))
-            ->where('purchasable_id', $item->id)
-            ->exists();
-    }
-
-    /**
-     * 判斷此使用者是否已購買指定商品
-     */
-    public function hasPurchasedProduct(?Product $product): bool
-    {
-        if (! $product) {
-            return false;
-        }
-
-        return $this->purchasedProducts()
-            ->where('product_id', $product->id)
-            ->exists();
-    }
 
     /**複寫驗證電子郵件地址**/
     public function sendEmailVerificationNotification(): void
@@ -366,18 +180,6 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new CustomResetPassword($token));
-    }
-
-    public function canAccessEBook(Product $product): bool
-    {
-        //後台管理權限
-        if ($this->is_platform_staff || ($this->company_id === $product->company_id)) {
-            return true;
-        }
-
-        return $this->products()
-            ->whereKey($product->id)
-            ->exists();
     }
 
     /** 取某個月份的壽星（可用於每月批次） */
@@ -421,48 +223,4 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
         return $this->hasAnyRole(RolesEnum::SUPER_ADMIN, RolesEnum::ADMIN);
     }
 
-    public function getAppAuthenticationSecret(): ?string
-    {
-        // This method should return the user's saved app authentication secret.
-
-        return $this->app_authentication_secret;
-    }
-
-    public function saveAppAuthenticationSecret(?string $secret): void
-    {
-        // This method should save the user's app authentication secret.
-
-        $this->app_authentication_secret = $secret;
-        $this->save();
-    }
-
-    public function getAppAuthenticationHolderName(): string
-    {
-        // In a user's authentication app, each account can be represented by a "holder name".
-        // If the user has multiple accounts in your app, it might be a good idea to use
-        // their email address as then they are still uniquely identifiable.
-
-        return $this->email;
-    }
-
-    /**
-     * @return ?array<string>
-     */
-    public function getAppAuthenticationRecoveryCodes(): ?array
-    {
-        // This method should return the user's saved app authentication recovery codes.
-
-        return $this->app_authentication_recovery_codes;
-    }
-
-    /**
-     * @param  array<string> | null  $codes
-     */
-    public function saveAppAuthenticationRecoveryCodes(?array $codes): void
-    {
-        // This method should save the user's app authentication recovery codes.
-
-        $this->app_authentication_recovery_codes = $codes;
-        $this->save();
-    }
 }

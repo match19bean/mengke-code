@@ -15,12 +15,12 @@ class DatabaseSeeder extends Seeder
     {
         $seeders = match (app()->environment()) {
             'testing' => [
-                            testing\CategorySeeder::class,
-                            testing\CompanySeeder::class,
-                            testing\CourseCategorySeeder::class,
-                            testing\NewsCategorySeeder::class,
-                            testing\PostsCategorySeeder::class,
-                            testing\ReactionTypeSeeder::class,
+//                            testing\CategorySeeder::class,
+//                            testing\CompanySeeder::class,
+//                            testing\CourseCategorySeeder::class,
+//                            testing\NewsCategorySeeder::class,
+//                            testing\PostsCategorySeeder::class,
+//                            testing\ReactionTypeSeeder::class,
                             testing\PermissionSeeder::class,
                             testing\RoleSeeder::class,
                             testing\UserSeeder::class

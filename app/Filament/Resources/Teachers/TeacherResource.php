@@ -39,7 +39,7 @@ class TeacherResource extends Resource
             return false;
         }
 
-        return $user->can_access_e_c && $user->can('ViewAny:Teacher');
+        return $user->can('ViewAny:Teacher');
     }
 
     public static function getModelLabel(): string
@@ -50,7 +50,7 @@ class TeacherResource extends Resource
     public static function form(Schema $schema): Schema
     {
         $user = auth()->user();
-        $isPlatformStaff = (bool) ($user?->is_platform_staff);
+        $isPlatformStaff = (bool) ($user?->isPlatformStaff());
         $companyId = $user?->company_id;
 
         return $schema
@@ -185,7 +185,7 @@ class TeacherResource extends Resource
             return $builder->whereRaw('1 = 0');
         }
 
-        if (! $user->is_platform_staff) {
+        if (! $user->isPlatformStaff()) {
             $builder->where('company_id', $user->company_id);
         }
 

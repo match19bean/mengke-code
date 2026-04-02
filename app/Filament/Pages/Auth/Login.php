@@ -7,12 +7,10 @@ use App\Services\ToolService;
 use App\Traits\WithRateLimiting;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
-use Filament\Auth\MultiFactor\Contracts\HasBeforeChallengeHook;
 use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 
 class Login extends \Filament\Auth\Pages\Login
@@ -70,37 +68,12 @@ class Login extends \Filament\Auth\Pages\Login
             $this->throwFailureValidationException();
         }
 
-        if (filled($this->userUndertakingMultiFactorAuthentication) && (decrypt($this->userUndertakingMultiFactorAuthentication) === $user->getAuthIdentifier())) {
-            $this->multiFactorChallengeForm->validate();
-        } else {
-            foreach (Filament::getMultiFactorAuthenticationProviders() as $multiFactorAuthenticationProvider) {
-                if (! $multiFactorAuthenticationProvider->isEnabled($user)) {
-                    continue;
-                }
-
-                $this->userUndertakingMultiFactorAuthentication = encrypt($user->getAuthIdentifier());
-
-                if ($multiFactorAuthenticationProvider instanceof HasBeforeChallengeHook) {
-                    $multiFactorAuthenticationProvider->beforeChallenge($user);
-                }
-
-                break;
-            }
-
-            if (filled($this->userUndertakingMultiFactorAuthentication)) {
-                $this->multiFactorChallengeForm->fill();
-
-                return null;
-            }
-        }
-
         if (! $authGuard->attempt($credentials, $data['remember'] ?? false)) {
             $this->fireFailedEvent($authGuard, $user, $credentials);
             $this->throwFailureValidationException();
         }
 
         $this->clearRateLimiter(method: 'authenticate', component: static::class);
-        Session::put('filament_admin_mfa_passed', true);
 
         session()->regenerate();
 

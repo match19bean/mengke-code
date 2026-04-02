@@ -72,7 +72,7 @@ class NewsLatestResource extends Resource
             'company_id'
         )->toArray();
         $user = auth()->user();
-        $isPlatformStaff = (bool) ($user?->is_platform_staff);
+
         $companyId = $user?->company_id;
         return $schema
             ->components([
@@ -84,7 +84,6 @@ class NewsLatestResource extends Resource
                         'name',
                         fn (Builder $query) => $query->whereIn('id', $companyWithLatestNewsCategory)
                     )
-                    ->visible($isPlatformStaff)
                     ->default($companyId)
                     ->preload()
                     ->live()
@@ -288,11 +287,6 @@ class NewsLatestResource extends Resource
         //            ->withoutGlobalScopes([
         //                SoftDeletingScope::class,
         //            ]);
-
-        $user = auth()->user();
-        if ($user && ! $user->is_platform_staff) {
-            $builder->where('company_id', $user->company_id);
-        }
 
         return $builder;
     }

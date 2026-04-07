@@ -60,7 +60,6 @@ if (! class_exists('AddGeoColumnsToVisitsTable')) {
 // Unit 僅針對真正需要資料庫的測試檔啟用，以降低不必要的 migration + seeding 成本。
 $databaseUnitTests = [
     'Unit/CleanupEmptyDraftPostsTest.php',
-    'Unit/CourseServiceTest.php',
     'Unit/EBookChunkEnsureTest.php',
     'Unit/EBookChunkPackagingTest.php',
     'Unit/EBookServiceTest.php',

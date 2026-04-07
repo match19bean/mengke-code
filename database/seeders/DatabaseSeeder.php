@@ -21,13 +21,19 @@ class DatabaseSeeder extends Seeder
 //                            testing\NewsCategorySeeder::class,
 //                            testing\PostsCategorySeeder::class,
 //                            testing\ReactionTypeSeeder::class,
-                            testing\PermissionSeeder::class,
-                            testing\RoleSeeder::class,
-                            testing\UserSeeder::class
+                             testing\PermissionSeeder::class,
+                             testing\RoleSeeder::class,
+                             testing\UserSeeder::class,
+                             testing\FilamentResourceSeeder::class,
+            ],
+            'local' => [
+                PermissionSeeder::class,
+                RoleSeeder::class,
+                testing\FilamentResourceSeeder::class,
             ],
             default => [
                 PermissionSeeder::class,
-                RoleSeeder::class
+                RoleSeeder::class,
             ],
         };
 

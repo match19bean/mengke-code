@@ -44,7 +44,7 @@ class ListUsers extends ListRecords
 
         $roles = Role::withCount([
             'users' => function (Builder $query) use ($authUser) {
-                if (! $authUser->isPlatformStaff()) {
+                if (! $authUser->is_super_admin) {
                     $query->where('company_id', $authUser->company_id);
                 }
                 $query->where('active', ActiveEnum::TRUE)

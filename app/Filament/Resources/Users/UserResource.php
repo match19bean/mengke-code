@@ -74,7 +74,7 @@ class UserResource extends Resource
                     ->required()
                     ->relationship(name: 'company', titleAttribute: 'name')
                     ->label(trans('cruds.company.title'))
-                    ->visible($authUser->isPlatformStaff())
+                    ->visible($authUser->is_super_admin)
                     ->default($authUser->company_id)
                     ->preload()
                     ->columnSpan(2),
@@ -177,20 +177,6 @@ class UserResource extends Resource
                     ->searchable(),
                 TextColumn::make('birth_month')
                     ->label(trans('cruds.user.fields.birth_month')),
-                TextColumn::make('buy_points')
-                    ->label(trans('cruds.user.fields.buy_points'))
-                    ->url(fn (User $record): string => route('filament.admin.resources.points.index') . '?search=' . $record->email)
-                    ->extraAttributes(['class' => 'underline'])
-                    ->icon('heroicon-o-link')
-                    ->iconPosition(IconPosition::After)
-                    ->iconColor('primary'),
-                TextColumn::make('gift_points')
-                    ->label(trans('cruds.user.fields.gift_points'))
-                    ->url(fn (User $record): string => route('filament.admin.resources.points.index') . '?search=' . $record->email)
-                    ->extraAttributes(['class' => 'underline'])
-                    ->icon('heroicon-o-link')
-                    ->iconPosition(IconPosition::After)
-                    ->iconColor('primary'),
                 TextColumn::make('created_at')
                     ->label(trans('cruds.user.fields.created_at')),
                 ToggleColumn::make('active')
@@ -245,54 +231,6 @@ class UserResource extends Resource
                         ->label('模擬權限')
                         ->grouped()
                         ->redirectTo(fn () => $authUser->hasRole('會員') ? '/' : '/admin'),
-                    Action::make('更新點數')
-                        ->requiresConfirmation()
-                        ->icon('uni-sync-o')
-                        ->action(function (User $user): void {
-                            $currentUser = auth()->user();
-                            if (! $currentUser instanceof User) {
-                                throw new RuntimeException('Authenticated user instance required.');
-                            }
-
-                            $pointService = new PointService(model: $user, user: $user);
-                            $pointService->recalculateUserPoints();
-                            Notification::make()
-                                ->title('更新完成')
-                                ->success()
-                                ->send();
-                        })->hidden(function () use ($authUser) {
-                            return ! $authUser->is_super_admin;
-                        }),
-                    Action::make('清空全部已購買')
-                        ->requiresConfirmation()
-                        ->icon('heroicon-o-trash')
-                        ->defaultColor('danger')
-                        ->action(function (User $record): void {
-                            $record->products()->detach();
-                            //清空會員資料快取
-                            Cache::forget('account_stats_' . $record->id);
-                            Notification::make()
-                                ->title('清空完成')
-                                ->success()
-                                ->send();
-                        })->hidden(function (User $record) use ($authUser) {
-                            return ! $authUser->isPlatformStaff() || $authUser->getKey() !== $record->getKey();
-                        }),
-//                    Tables\Actions\Action::make('清空課程購買')
-//                        ->icon('heroicon-o-trash')
-//                        ->requiresConfirmation()
-//                        ->action(function (User $record): void {
-//                            $record->purchased()
-//                                ->where('purchasable_type', 'App\Models\Course')->delete();
-//                            //清空會員資料快取
-//                            Cache::forget('"account_stats_' . $record->id);
-//                            Notification::make()
-//                                ->title('清空完成')
-//                                ->success()
-//                                ->send();
-//                        })->hidden(function ($record) {
-//                            return  !auth()->user()->isPlatformStaff() || auth()->id() !== $record->id;
-//                        }),
                 ])
             )
             ->toolbarActions([
@@ -338,7 +276,7 @@ class UserResource extends Resource
             return $builder->whereRaw('1 = 0');
         }
 
-        if (! $user->isPlatformStaff()) {
+        if (! $user->is_super_admin) {
             $builder->where('company_id', $user->company_id);
         }
 

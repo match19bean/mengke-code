@@ -223,4 +223,20 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
         return $this->hasAnyRole(RolesEnum::SUPER_ADMIN, RolesEnum::ADMIN);
     }
 
+    /**
+     * @return HasOne<UserTeacher, User>
+     */
+    public function teacherProfile(): HasOne
+    {
+        return $this->hasOne(UserTeacher::class);
+    }
+
+    /**
+     * @return HasOne<UserStudent, User>
+     */
+    public function studentProfile(): HasOne
+    {
+        return $this->hasOne(UserStudent::class);
+    }
+
 }

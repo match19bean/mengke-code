@@ -1,0 +1,94 @@
+<?php
+
+use App\Enums\RolesEnum;
+use App\Enums\CourseCategoryEnum;
+use App\Enums\CourseDifficultyEnum;
+use App\Enums\CourseLanguageEnum;
+use App\Enums\CourseStatusEnum;
+use App\Filament\Resources\Courses\Pages\CreateCourse;
+use App\Filament\Resources\Courses\Pages\EditCourse;
+use App\Filament\Resources\Courses\Pages\ListCourses;
+use App\Models\Course;
+use App\Models\User;
+use App\Models\UserStudent;
+use App\Models\UserTeacher;
+use Spatie\Permission\Models\Role;
+
+function resolveCourseAdminUser(): User
+{
+    $admin = User::query()->where('email', 'admin@aitehub.test')->first();
+
+    if ($admin === null) {
+        $admin = User::factory()->create([
+            'email' => 'admin@aitehub.test',
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    Role::findOrCreate(RolesEnum::SUPER_ADMIN->value, 'web');
+    $admin->assignRole(RolesEnum::SUPER_ADMIN);
+
+    return $admin;
+}
+
+it('管理員可以進入課程列表', function () {
+    $admin = resolveCourseAdminUser();
+
+    $this->actingAs($admin)
+        ->livewire(ListCourses::class)
+        ->assertSuccessful();
+});
+
+it('管理員可以建立與編輯課程', function () {
+    $admin = resolveCourseAdminUser();
+    $teacher = UserTeacher::factory()->create();
+    $studentOne = UserStudent::factory()->create();
+    $studentTwo = UserStudent::factory()->create();
+
+    $this->actingAs($admin)
+        ->livewire(CreateCourse::class)
+        ->fillForm([
+            'title' => 'N5 綜合養成班',
+            'subtitle' => '每週三上午班',
+            'meeting_url' => 'https://zoom.us/j/1234567890',
+            'user_teacher_id' => $teacher->id,
+            'students' => [$studentOne->id, $studentTwo->id],
+            'language' => CourseLanguageEnum::Ja->value,
+            'category' => CourseCategoryEnum::Intensive->value,
+            'difficulty' => CourseDifficultyEnum::A1A2->value,
+            'primary_tags' => ['listening', 'speaking'],
+            'schedule_days' => ['wed'],
+            'schedule_text' => '每週三 上午10:00 - 12:30',
+            'max_students' => 20,
+            'is_limited_time' => true,
+            'limited_until' => now()->addMonth()->toDateTimeString(),
+            'allow_repeat_enrollment' => true,
+            'repeat_enrollment_limit' => 2,
+            'requires_homework_review' => true,
+            'goal' => '建立日文 N5 會話與聽力基礎。',
+            'outline' => [
+                ['topic' => '五十音與發音', 'material_url' => 'https://example.com/material-1'],
+            ],
+            'status' => CourseStatusEnum::Draft->value,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $course = Course::query()->where('title', 'N5 綜合養成班')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->livewire(EditCourse::class, ['record' => $course->id])
+        ->fillForm([
+            'title' => 'N5 綜合養成班（已更新）',
+            'status' => CourseStatusEnum::Published->value,
+            'published_at' => now()->toDateTimeString(),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $course->refresh();
+
+    expect($course->title)->toBe('N5 綜合養成班（已更新）')
+        ->and($course->status?->value)->toBe(CourseStatusEnum::Published->value)
+        ->and($course->students()->count())->toBe(2);
+});

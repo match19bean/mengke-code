@@ -239,4 +239,9 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
         return $this->hasOne(UserStudent::class);
     }
 
+    public function socialMaps(): HasMany
+    {
+        return $this->hasMany(SocialMap::class);
+    }
+
 }

@@ -55,7 +55,9 @@
     "spatie/laravel-sitemap": "^7.2",
     "spatie/schema-org": "^3.23",
     "stechstudio/filament-impersonate": "^4.0",
-    "tightenco/ziggy": "^2.4"
+    "tightenco/ziggy": "^2.4",
+      "ext-curl": "*",
+      "ext-http": "*"
   },
   "require-dev": {
     "barryvdh/laravel-ide-helper": "^3.0",

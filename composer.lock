@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dc4e05d1401ad95dc8f1d32a26f3ad17",
+    "content-hash": "b8fe505780d39392d4ba2c30751746b5",
     "packages": [
         {
             "name": "afatmustafa/blade-hugeicons",
@@ -20081,6 +20081,7 @@
     "prefer-lowest": false,
     "platform": {
         "php": "^8.4",
+        "ext-curl": "*",
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",

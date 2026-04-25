@@ -15,6 +15,7 @@
     ],
     "sail": true,
     "skills": [
+        "configuring-horizon",
         "livewire-development",
         "pest-testing",
         "inertia-vue-development",

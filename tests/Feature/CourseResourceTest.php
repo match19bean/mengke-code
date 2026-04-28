@@ -8,6 +8,8 @@ use App\Enums\CourseStatusEnum;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
 use App\Filament\Resources\Courses\Pages\ListCourses;
+use App\Models\CourseChapter;
+use App\Models\CourseUnit;
 use App\Models\Course;
 use App\Models\User;
 use App\Models\UserStudent;
@@ -20,7 +22,7 @@ function resolveCourseAdminUser(): User
 
     if ($admin === null) {
         $admin = User::factory()->create([
-            'email' => 'admin@aitehub.test',
+            'email'             => 'admin@aitehub.test',
             'email_verified_at' => now(),
         ]);
     }
@@ -48,26 +50,25 @@ it('管理員可以建立與編輯課程', function () {
     $this->actingAs($admin)
         ->livewire(CreateCourse::class)
         ->fillForm([
-            'title' => 'N5 綜合養成班',
-            'subtitle' => '每週三上午班',
-            'meeting_url' => 'https://zoom.us/j/1234567890',
-            'user_teacher_id' => $teacher->id,
-            'students' => [$studentOne->id, $studentTwo->id],
-            'language' => CourseLanguageEnum::Ja->value,
-            'category' => CourseCategoryEnum::Intensive->value,
-            'difficulty' => CourseDifficultyEnum::A1A2->value,
-            'primary_tags' => ['listening', 'speaking'],
-            'schedule_days' => ['wed'],
-            'schedule_text' => '每週三 上午10:00 - 12:30',
-            'max_students' => 20,
-            'is_limited_time' => true,
-            'limited_until' => now()->addMonth()->toDateTimeString(),
-            'allow_repeat_enrollment' => true,
-            'repeat_enrollment_limit' => 2,
+            'title'                    => 'N5 綜合養成班',
+            'subtitle'                 => '每週三上午班',
+            'meeting_url'              => 'https://zoom.us/j/1234567890',
+            'user_teacher_id'          => $teacher->id,
+            'students'                 => [$studentOne->id, $studentTwo->id],
+            'language'                 => CourseLanguageEnum::Ja->value,
+            'category'                 => CourseCategoryEnum::Intensive->value,
+            'difficulty'               => CourseDifficultyEnum::A1A2->value,
+            'primary_tags'             => ['listening', 'speaking'],
+            'schedule_days'            => ['wed'],
+            'schedule_text'            => '每週三 上午10:00 - 12:30',
+            'max_students'             => 20,
+            'is_limited_time'          => true,
+            'limited_until'            => now()->addMonth()->toDateTimeString(),
+            'allow_repeat_enrollment'  => true,
+            'repeat_enrollment_limit'  => 2,
             'requires_homework_review' => true,
-            'goal' => '建立日文 N5 會話與聽力基礎。',
-            'outline' => [
-                ['topic' => '五十音與發音', 'material_url' => 'https://example.com/material-1'],
+            'goal'                     => [
+                'content' => '建立日文 N5 會話與聽力基礎。',
             ],
             'status' => CourseStatusEnum::Draft->value,
         ])
@@ -79,8 +80,8 @@ it('管理員可以建立與編輯課程', function () {
     $this->actingAs($admin)
         ->livewire(EditCourse::class, ['record' => $course->id])
         ->fillForm([
-            'title' => 'N5 綜合養成班（已更新）',
-            'status' => CourseStatusEnum::Published->value,
+            'title'        => 'N5 綜合養成班（已更新）',
+            'status'       => CourseStatusEnum::Published->value,
             'published_at' => now()->toDateTimeString(),
         ])
         ->call('save')
@@ -91,4 +92,28 @@ it('管理員可以建立與編輯課程', function () {
     expect($course->title)->toBe('N5 綜合養成班（已更新）')
         ->and($course->status?->value)->toBe(CourseStatusEnum::Published->value)
         ->and($course->students()->count())->toBe(2);
+});
+
+it('課程可透過章節與單元關聯保存課綱', function () {
+    $course = Course::factory()->create();
+
+    $chapter = CourseChapter::query()->create([
+        'course_id'     => $course->id,
+        'chapter_title' => '第一章：發音基礎',
+        'sort_order'    => 1,
+    ]);
+
+    CourseUnit::query()->create([
+        'course_id'         => $course->id,
+        'course_chapter_id' => $chapter->id,
+        'title'             => '五十音與發音',
+        'video_url'         => 'https://example.com/material-1',
+        'is_free'           => true,
+        'sort_order'        => 1,
+    ]);
+
+    expect($course->chapters()->count())->toBe(1)
+        ->and($course->units()->count())->toBe(1)
+        ->and($chapter->units()->count())->toBe(1)
+        ->and($chapter->units()->first()?->is_free)->toBeTrue();
 });

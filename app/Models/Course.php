@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -31,18 +32,19 @@ class Course extends Model
     protected function casts(): array
     {
         return [
-            'primary_tags' => 'array',
-            'schedule_days' => 'array',
-            'outline' => 'array',
-            'is_limited_time' => 'boolean',
-            'allow_repeat_enrollment' => 'boolean',
+            'primary_tags'             => 'array',
+            'schedule_days'            => 'array',
+            'goal'                     => 'array',
+            'outline'                  => 'array',
+            'is_limited_time'          => 'boolean',
+            'allow_repeat_enrollment'  => 'boolean',
             'requires_homework_review' => 'boolean',
-            'limited_until' => 'datetime',
-            'published_at' => 'datetime',
-            'language' => CourseLanguageEnum::class,
-            'category' => CourseCategoryEnum::class,
-            'difficulty' => CourseDifficultyEnum::class,
-            'status' => CourseStatusEnum::class,
+            'limited_until'            => 'datetime',
+            'published_at'             => 'datetime',
+            'language'                 => CourseLanguageEnum::class,
+            'category'                 => CourseCategoryEnum::class,
+            'difficulty'               => CourseDifficultyEnum::class,
+            'status'                   => CourseStatusEnum::class,
         ];
     }
 
@@ -62,5 +64,31 @@ class Course extends Model
         return $this->belongsToMany(UserStudent::class, 'course_user_student')
             ->withPivot(['status', 'enrolled_at', 'ended_at', 'notes'])
             ->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<CourseBundle, Course>
+     */
+    public function bundles(): BelongsToMany
+    {
+        return $this->belongsToMany(CourseBundle::class, 'course_bundle_course')
+            ->withPivot(['sort_order'])
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<CourseChapter, Course>
+     */
+    public function chapters(): HasMany
+    {
+        return $this->hasMany(CourseChapter::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<CourseUnit, Course>
+     */
+    public function units(): HasMany
+    {
+        return $this->hasMany(CourseUnit::class)->orderBy('sort_order')->orderBy('id');
     }
 }

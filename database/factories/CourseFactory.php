@@ -26,30 +26,38 @@ class CourseFactory extends Factory
     {
         return [
             'user_teacher_id' => UserTeacher::factory(),
-            'title' => fake()->sentence(3),
-            'subtitle' => fake()->sentence(6),
-            'meeting_url' => fake()->url(),
-            'language' => fake()->randomElement(CourseLanguageEnum::values()),
-            'category' => fake()->randomElement(CourseCategoryEnum::values()),
-            'difficulty' => fake()->randomElement(CourseDifficultyEnum::values()),
-            'primary_tags' => [
+            'title'           => fake()->sentence(3),
+            'subtitle'        => fake()->sentence(6),
+            'meeting_url'     => fake()->url(),
+            'language'        => fake()->randomElement(CourseLanguageEnum::values()),
+            'category'        => fake()->randomElement(CourseCategoryEnum::values()),
+            'difficulty'      => fake()->randomElement(CourseDifficultyEnum::values()),
+            'primary_tags'    => [
                 fake()->randomElement(CoursePrimaryTagEnum::values()),
                 fake()->randomElement(CoursePrimaryTagEnum::values()),
             ],
-            'schedule_days' => [fake()->randomElement(CourseScheduleDayEnum::values())],
-            'schedule_text' => '每週三 20:00 - 21:30',
-            'max_students' => fake()->numberBetween(5, 30),
-            'is_limited_time' => false,
-            'allow_repeat_enrollment' => false,
+            'schedule_days'            => [fake()->randomElement(CourseScheduleDayEnum::values())],
+            'schedule_text'            => '每週三 20:00 - 21:30',
+            'max_students'             => fake()->numberBetween(5, 30),
+            'is_limited_time'          => false,
+            'allow_repeat_enrollment'  => false,
             'requires_homework_review' => false,
-            'goal' => fake()->paragraph(),
+            'goal'                     => [
+                'content' => fake()->paragraph(),
+            ],
             'outline' => [
                 [
-                    'topic' => fake()->sentence(2),
-                    'material_url' => fake()->url(),
+                    'chapter_title' => fake()->sentence(2),
+                    'units'         => [
+                        [
+                            'title'     => fake()->sentence(3),
+                            'video_url' => fake()->url(),
+                            'is_free'   => fake()->boolean(),
+                        ],
+                    ],
                 ],
             ],
-            'status' => CourseStatusEnum::Draft->value,
+            'status'     => CourseStatusEnum::Draft->value,
             'created_by' => 1,
         ];
     }

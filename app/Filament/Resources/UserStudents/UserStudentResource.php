@@ -8,6 +8,7 @@ use App\Enums\StudentGenderEnum;
 use App\Filament\Resources\UserStudents\Pages\CreateUserStudent;
 use App\Filament\Resources\UserStudents\Pages\EditUserStudent;
 use App\Filament\Resources\UserStudents\Pages\ListUserStudents;
+use App\Models\CourseBundle;
 use App\Models\UserStudent;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -54,6 +55,9 @@ class UserStudentResource extends Resource
                     Select::make('user_id')
                         ->label('綁定會員帳號')
                         ->relationship('user', 'name')
+                        ->required()
+                        ->unique(ignoreRecord: true)
+                        ->disabledOn('edit')
                         ->searchable()
                         ->preload(),
                     TextInput::make('student_no')
@@ -130,6 +134,19 @@ class UserStudentResource extends Resource
                         ->searchable()
                         ->preload()
                         ->columnSpanFull(),
+                    Select::make('course_bundle_ids')
+                        ->label('課程包（拆包成單課）')
+                        ->options(fn (): array => CourseBundle::query()
+                            ->where('is_active', true)
+                            ->orderBy('title')
+                            ->pluck('title', 'id')
+                            ->all())
+                        ->multiple()
+                        ->searchable()
+                        ->preload()
+                        ->helperText('僅用於快速選課，儲存後會拆成單課綁定，不會保留課程包關聯。')
+                        ->dehydrated(false)
+                        ->columnSpanFull(),
                     Textarea::make('notes')
                         ->label('規劃標籤備註')
                         ->rows(4)
@@ -199,9 +216,9 @@ class UserStudentResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListUserStudents::route('/'),
+            'index'  => ListUserStudents::route('/'),
             'create' => CreateUserStudent::route('/create'),
-            'edit' => EditUserStudent::route('/{record}/edit'),
+            'edit'   => EditUserStudent::route('/{record}/edit'),
         ];
     }
 

@@ -11,15 +11,15 @@ use App\Enums\CourseStatusEnum;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
 use App\Filament\Resources\Courses\Pages\ListCourses;
+use App\Filament\Resources\Courses\RelationManagers\ChaptersRelationManager;
 use App\Models\Course;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
@@ -124,24 +124,8 @@ class CourseResource extends Resource
             Toggle::make('requires_homework_review')
                 ->label('需要有回放機制')
                 ->inline(false),
-            Textarea::make('goal')
+            RichEditor::make('goal.content')
                 ->label('課程目標')
-                ->rows(5)
-                ->columnSpanFull(),
-            Repeater::make('outline')
-                ->label('課程規劃')
-                ->schema([
-                    TextInput::make('topic')
-                        ->label('主題名稱')
-                        ->required()
-                        ->maxLength(255),
-                    TextInput::make('material_url')
-                        ->label('教材連結')
-                        ->url()
-                        ->maxLength(255),
-                ])
-                ->collapsed()
-                ->defaultItems(1)
                 ->columnSpanFull(),
             Select::make('status')
                 ->label('課程狀態')
@@ -182,8 +166,8 @@ class CourseResource extends Resource
                     ->badge()
                     ->color(fn ($state): string => match ($state?->value ?? $state) {
                         CourseStatusEnum::Published->value => 'success',
-                        CourseStatusEnum::Archived->value => 'gray',
-                        default => 'warning',
+                        CourseStatusEnum::Archived->value  => 'gray',
+                        default                            => 'warning',
                     }),
                 TextColumn::make('max_students')
                     ->label('學員上限'),
@@ -208,15 +192,17 @@ class CourseResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            ChaptersRelationManager::class,
+        ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => ListCourses::route('/'),
+            'index'  => ListCourses::route('/'),
             'create' => CreateCourse::route('/create'),
-            'edit' => EditCourse::route('/{record}/edit'),
+            'edit'   => EditCourse::route('/{record}/edit'),
         ];
     }
 

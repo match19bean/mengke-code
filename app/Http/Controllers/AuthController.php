@@ -42,8 +42,6 @@ class AuthController extends Controller
     /**
      * Login Function
      * @return JsonResponse 回傳參數
-     *
-     * @throws ConnectionException
      */
     public function login(FrontendLoginRequest $request): JsonResponse
     {

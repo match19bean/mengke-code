@@ -1,0 +1,418 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Content Integration API",
+        "description": "Content Integration API Documentation",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/"
+        }
+    ],
+    "paths": {
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "登入",
+                "description": "支援兩種登入方式：\n1. **Email + 密碼**：傳入 `email` 與 `password`。\n2. **第三方登入**：傳入 `provider` 與 `provider_user_id`（需已透過 `/socialRegister` 完成綁定）。",
+                "operationId": "64afc0a5c03d69df1a8f1459b4512ef9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/EmailLoginRequest"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/SocialLoginRequest"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "登入成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "帳號或密碼錯誤 / 找不到對應的第三方帳號",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "驗證失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "一般帳號註冊",
+                "description": "使用 email + 密碼建立新帳號，成功後回傳使用者資訊與 Sanctum Token。",
+                "operationId": "e96f51566cefefc6415a68409f445d13",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "使用者名稱",
+                                        "type": "string",
+                                        "example": "John Doe",
+                                        "maxLength": 255
+                                    },
+                                    "email": {
+                                        "description": "電子郵件（唯一）",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "description": "密碼（至少 8 字元）",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "description": "確認密碼（須與 password 相同）",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123",
+                                        "minLength": 8
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "註冊成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "驗證失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "伺服器錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/socialRegister": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "第三方帳號註冊",
+                "description": "使用第三方 OAuth 資訊建立新帳號，並同步綁定社群帳號。成功後回傳使用者資訊與 Sanctum Token。",
+                "operationId": "59438d06f6f60a6d7213ff8c8476b1ab",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "provider",
+                                    "provider_user_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "使用者名稱",
+                                        "type": "string",
+                                        "example": "John Doe",
+                                        "maxLength": 255
+                                    },
+                                    "email": {
+                                        "description": "電子郵件",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com",
+                                        "maxLength": 255
+                                    },
+                                    "provider": {
+                                        "description": "第三方登入來源",
+                                        "type": "string",
+                                        "example": "google",
+                                        "enum": [
+                                            "google",
+                                            "line",
+                                            "facebook"
+                                        ]
+                                    },
+                                    "provider_user_id": {
+                                        "description": "第三方平台的使用者 ID",
+                                        "type": "string",
+                                        "example": "1234567890"
+                                    },
+                                    "access_token": {
+                                        "description": "第三方 Access Token（選填）",
+                                        "type": "string",
+                                        "example": "ya29.abc...",
+                                        "nullable": true
+                                    },
+                                    "refresh_token": {
+                                        "description": "第三方 Refresh Token（選填）",
+                                        "type": "string",
+                                        "example": "1//abc...",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "第三方註冊成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "驗證失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "伺服器錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "EmailLoginRequest": {
+                "title": "Email 登入",
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "description": "電子郵件",
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    },
+                    "password": {
+                        "description": "密碼",
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    }
+                },
+                "type": "object"
+            },
+            "SocialLoginRequest": {
+                "title": "第三方登入",
+                "required": [
+                    "provider",
+                    "provider_user_id"
+                ],
+                "properties": {
+                    "provider": {
+                        "description": "第三方登入來源",
+                        "type": "string",
+                        "example": "google",
+                        "enum": [
+                            "google",
+                            "line",
+                            "facebook",
+                            "apple"
+                        ]
+                    },
+                    "provider_user_id": {
+                        "description": "第三方平台的使用者 ID",
+                        "type": "string",
+                        "example": "1234567890"
+                    }
+                },
+                "type": "object"
+            },
+            "User": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "ulid": {
+                        "type": "string",
+                        "example": "01HQZABCDE12345678901234"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "John Doe"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    },
+                    "email_verified_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "company_id": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "avatar_url": {
+                        "type": "string",
+                        "example": "/assets/img/celebrities/blank.png"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T00:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T00:00:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthResponse": {
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "success"
+                    },
+                    "data": {
+                        "properties": {
+                            "user": {
+                                "$ref": "#/components/schemas/User"
+                            },
+                            "token": {
+                                "type": "string",
+                                "example": "1|abc123xyz456..."
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorResponse": {
+                "properties": {
+                    "source": {
+                        "type": "string",
+                        "example": "AuthService"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "錯誤訊息描述"
+                    }
+                },
+                "type": "object"
+            },
+            "ValidationErrorResponse": {
+                "properties": {
+                    "source": {
+                        "type": "string",
+                        "example": "Frontend Login"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Email address is required."
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "Authorization": {
+                "type": "apiKey",
+                "name": "Authorization",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        }
+    ]
+}

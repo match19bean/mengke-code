@@ -28,7 +28,6 @@ class CourseFactory extends Factory
             'user_teacher_id' => UserTeacher::factory(),
             'title' => fake()->sentence(3),
             'subtitle' => fake()->sentence(6),
-            'meeting_url' => fake()->url(),
             'language' => fake()->randomElement(CourseLanguageEnum::values()),
             'category' => fake()->randomElement(CourseCategoryEnum::values()),
             'difficulty' => fake()->randomElement(CourseDifficultyEnum::values()),

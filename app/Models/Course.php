@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -62,5 +63,16 @@ class Course extends Model
         return $this->belongsToMany(UserStudent::class, 'course_user_student')
             ->withPivot(['status', 'enrolled_at', 'ended_at', 'notes'])
             ->withTimestamps();
+    }
+
+    /**
+     * 課程的所有上課會議場次（一門課對多場會議）。
+     *
+     * @return HasMany<CourseMeeting, Course>
+     */
+    public function meetings(): HasMany
+    {
+        // 外鍵 course_id 由 Eloquent 依慣例自動推導
+        return $this->hasMany(CourseMeeting::class);
     }
 }

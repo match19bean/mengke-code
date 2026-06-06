@@ -50,7 +50,6 @@ it('管理員可以建立與編輯課程', function () {
         ->fillForm([
             'title' => 'N5 綜合養成班',
             'subtitle' => '每週三上午班',
-            'meeting_url' => 'https://zoom.us/j/1234567890',
             'user_teacher_id' => $teacher->id,
             'students' => [$studentOne->id, $studentTwo->id],
             'language' => CourseLanguageEnum::Ja->value,

@@ -1,6 +1,7 @@
 # Zoom 會議串接 + Courses CRUD API 設計文件
 
 **日期**：2026-05-30  
+**更新**：2026-05-31  
 **狀態**：待實作
 
 ---
@@ -11,7 +12,7 @@
 
 1. 建立 `courses` 表的 CRUD API（供前端及後台共用）
 2. 串接 Zoom Server-to-Server OAuth，在建立課程時自動產生 Zoom 會議連結
-3. 指定老師為 Alternative Host，老師使用免費 Zoom 帳號即可
+3. 學生使用 `join_url` 加入；老師透過後端即時產生的 `start_url` 成為 Host
 
 ---
 
@@ -42,24 +43,33 @@ ZOOM_CLIENT_SECRET=
 'api_base_url'  => 'https://api.zoom.us/v2',
 ```
 
+### Host 機制
+
+- 會議由平台的 Zoom Pro 帳號建立（`POST /v2/users/me/meetings`）
+- 老師**不需要**擁有 Zoom 帳號，也不需要加入平台的 Zoom 組織
+- 建立會議後儲存：
+  - `zoom_meeting_id` — 用於後續 API 呼叫（取 `start_url`、查報表）
+  - `meeting_url` — 儲存 `join_url`（永久有效，給學生）
+- `start_url` 含 ZAK token，有效期 2 小時，**不存入資料庫**，由老師點擊開課按鈕時即時產生
+
 ### 會議建立邏輯
 
 - Zoom API：`POST /v2/users/me/meetings`
 - `type: 2`（預約會議）
-- `settings.alternative_hosts`：老師的 `zoom_email`（若有設定）
 - 回傳的 `join_url` 存入 `courses.meeting_url`
+- 回傳的 `id`（meeting ID）存入 `courses.zoom_meeting_id`
 
 ---
 
 ## 資料庫變更
 
-### Migration：`add_zoom_email_to_user_teacher_table`
+### `courses` 表新增欄位
 
 ```php
-$table->string('zoom_email')->nullable()->after('user_id');
+$table->string('zoom_meeting_id')->nullable()->after('meeting_url');
 ```
 
-> 老師可填寫與平台登入 Email 不同的 Zoom 帳號 Email。
+> `user_teacher` 表**不需要**新增 `zoom_email` 欄位。
 
 ---
 
@@ -74,7 +84,14 @@ $table->string('zoom_email')->nullable()->after('user_id');
 | POST | `/api/courses` | 建立課程 | `teacher` 或 `admin` |
 | PUT | `/api/courses/{id}` | 更新課程 | 本人 teacher 或 `admin` |
 | DELETE | `/api/courses/{id}` | 刪除課程（soft delete） | 本人 teacher 或 `admin` |
-| POST | `/api/courses/{id}/meeting` | 重新產生 Zoom 連結 | `admin` |
+| POST | `/api/courses/{id}/meeting` | 重新產生 Zoom 會議 | `admin` |
+| GET | `/api/courses/{id}/start-meeting` | 取得即時 start_url | 本人 teacher 或 `admin` |
+
+### `GET /api/courses/{id}/start-meeting` 說明
+
+- 呼叫 `ZoomService::getStartUrl(zoom_meeting_id)` 即時取得新的 `start_url`
+- 若 `zoom_meeting_id` 為空，回傳 404
+- 僅限該課程的 teacher 或 admin 呼叫
 
 ### 請求參數（StoreCourseRequest）
 
@@ -113,14 +130,14 @@ $table->string('zoom_email')->nullable()->after('user_id');
     "title": "日文初級班",
     "subtitle": null,
     "meeting_url": "https://zoom.us/j/123456789",
+    "zoom_meeting_id": "987654321",
     "status": "draft",
     "language": "ja",
     "category": "language",
     "difficulty": "beginner",
     "teacher": {
       "id": 1,
-      "display_name": "王老師",
-      "zoom_email": "teacher@example.com"
+      "display_name": "王老師"
     },
     "max_students": 20,
     "created_at": "2026-05-30T00:00:00.000000Z",
@@ -128,6 +145,8 @@ $table->string('zoom_email')->nullable()->after('user_id');
   }
 }
 ```
+
+> `start_url` 不包含在一般 response 中，僅透過 `GET /api/courses/{id}/start-meeting` 取得。
 
 ---
 
@@ -147,21 +166,22 @@ API Controller  /  Filament Resource
 
 ```
 1. CourseRepository::create(data)          → 建立 Course 記錄
-2. 取得 teacher = UserTeacher::find(user_teacher_id)
-3. 若 teacher.zoom_email 不為空：
-     ZoomService::createMeeting(course, teacher)
-       → 取得/快取 Zoom access token
-       → POST /v2/users/me/meetings
-       → 回傳 join_url
-     CourseRepository::updateMeetingUrl(course, join_url)
+2. ZoomService::createMeeting(course)
+     → 取得/快取 Zoom access token
+     → POST /v2/users/me/meetings
+     → 回傳 { join_url, meeting_id }
+3. CourseRepository::updateMeetingInfo(course, join_url, meeting_id)
 4. 回傳 CourseResource(course)
 ```
+
+> 若 Zoom API 失敗，記錄 Log，課程仍成功建立，`meeting_url` 與 `zoom_meeting_id` 為 null。
 
 ### ZoomService 介面
 
 ```php
-public function createMeeting(Course $course, UserTeacher $teacher): string  // 回傳 join_url
-public function getAccessToken(): string                                       // 快取管理
+public function createMeeting(Course $course): array          // 回傳 ['join_url' => ..., 'meeting_id' => ...]
+public function getStartUrl(string $meetingId): string        // 即時取得 start_url（含 ZAK token）
+public function getAccessToken(): string                      // 快取管理
 ```
 
 ---
@@ -174,7 +194,8 @@ public function getAccessToken(): string                                       /
 | 建立 (POST) | Sanctum token + `teacher` 或 `admin` 角色 |
 | 更新 (PUT) | Sanctum token + 本人 teacher（`user_teacher.user_id` 符合）或 `admin` |
 | 刪除 (DELETE) | 同更新 |
-| 重新產生連結 (POST /meeting) | Sanctum token + `admin` 角色 |
+| 重新產生會議 (POST /meeting) | Sanctum token + `admin` 角色 |
+| 取得 start_url (GET /start-meeting) | Sanctum token + 本人 teacher 或 `admin` |
 
 > Filament 後台不走 API 權限 middleware，直接呼叫 `CourseService`，由後台自身的 Filament Shield 管控。
 
@@ -184,7 +205,6 @@ public function getAccessToken(): string                                       /
 
 | 類型 | 路徑 |
 |------|------|
-| Migration | `database/migrations/xxxx_add_zoom_email_to_user_teacher_table.php` |
 | Config | `config/zoom.php` |
 | Service | `app/Services/ZoomService.php` |
 | Service | `app/Services/CourseService.php` |
@@ -198,10 +218,11 @@ public function getAccessToken(): string                                       /
 
 | 路徑 | 變更說明 |
 |------|------|
-| `routes/api.php` | 新增 courses 路由群組 |
-| `config/services.php` | 不需要（改用 `config/zoom.php`） |
+| `routes/api.php` | 新增 courses 路由群組（含 start-meeting） |
 | `.env.example` | 新增 ZOOM_ 環境變數 |
-| `app/Filament/Resources/Courses/CourseResource.php` | `handleRecordCreation()` 及 `handleRecordUpdate()` 改呼叫 `CourseService::create()` / `CourseService::update()`，確保 Zoom 連結同步產生 |
+| `app/Filament/Resources/Courses/CourseResource.php` | `handleRecordCreation()` 及 `handleRecordUpdate()` 改呼叫 `CourseService::create()` / `CourseService::update()` |
+
+> `database/migrations/xxxx_add_zoom_email_to_user_teacher_table.php` 已移除，不再需要。
 
 ---
 
@@ -209,8 +230,8 @@ public function getAccessToken(): string                                       /
 
 | 情境 | 行為 |
 |------|------|
-| `zoom_email` 未設定 | 跳過 Zoom 建立，課程仍成功建立，`meeting_url` 為 null |
-| Zoom API 呼叫失敗 | 記錄 Log，課程仍成功建立，`meeting_url` 為 null（不拋例外給 client） |
+| Zoom API 呼叫失敗（建立會議） | 記錄 Log，課程仍成功建立，`meeting_url` 與 `zoom_meeting_id` 為 null |
+| `zoom_meeting_id` 為空時呼叫 start-meeting | 404 |
 | `user_teacher_id` 不存在 | 422 驗證錯誤 |
 | 無操作權限 | 403 |
 
@@ -218,6 +239,7 @@ public function getAccessToken(): string                                       /
 
 ## 本期範圍外（留給後續）
 
-- 學員上課簽到 / 出席紀錄（Zoom Webhook）
+- 學員上課簽到 / 出席紀錄（Zoom Webhook：`meeting.participant_joined`、`meeting.participant_left`）
+- 可靠身份比對：使用 Zoom Registrant 機制，每位學員取得專屬 join_url
 - Cloud Recording 自動儲存與播放
 - Zoom Webhook 事件處理（meeting.ended、recording.completed）

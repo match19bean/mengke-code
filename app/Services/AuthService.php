@@ -101,7 +101,8 @@ class AuthService
         }
 
         // 帳號尚未完成雙重驗證時擋下登入
-        if (is_null($user->phone_verified_at) || is_null($user->email_verified_at)) {
+        // if (is_null($user->phone_verified_at) || is_null($user->email_verified_at))
+        if (is_null($user->email_verified_at)) {
             throw new HttpResponseException(
                 APILib::ErrorReturn(
                     source: $this->source,

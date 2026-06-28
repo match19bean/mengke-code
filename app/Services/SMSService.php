@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Libraries\APILib;
-use App\Notifications\GoogleChatNotification;
 use App\Repositories\SMSBlackListRepository;
 use App\Repositories\SMSSendRepository;
 use Illuminate\Http\JsonResponse;
@@ -87,11 +86,6 @@ class SMSService
             $sendRecord->cost = $smsData['smsPoint'] ?? 0;
             $sendRecord->status = $smsData['statuscode'] ?? '';
             $sendRecord->save();
-
-            // 點數餘額不足發送通知
-            if ($smsTotalPoints < $smsTotalPointsLimit && $smsTotalPoints % 100 === 0) {
-                $this->SMSPointsNotification($smsTotalPoints);
-            }
 
             $smsResponseData[] = $smsData;
 
@@ -284,15 +278,6 @@ class SMSService
     //            return APILib::ErrorReturn('',92, '', 404);
     //        }
     //    }
-
-    public function SMSPointsNotification($point): void
-    {
-        // SMS 點數不夠發送通知
-        $smsMessage = 'SMS 點數剩餘 ' . $point . ' 點，請盡速儲值點數！';
-
-        Notification::route('googleChat', 'h2u_sms_points')
-            ->notify(new GoogleChatNotification($smsMessage));
-    }
 
     /**
      * 解析 Mitake SmSend 純文字回應

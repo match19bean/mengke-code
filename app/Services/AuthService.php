@@ -94,7 +94,8 @@ class AuthService
             throw new HttpResponseException(
                 APILib::ErrorReturn(
                     source: $this->source,
-                    message: 'Email 或密碼錯誤'
+                    message: 'Email 或密碼錯誤',
+                    httpCode: 401
                 )
             );
         }
@@ -124,7 +125,8 @@ class AuthService
             throw new HttpResponseException(
                 APILib::ErrorReturn(
                     source: $this->source,
-                    message: '找不到對應的第三方帳號，請先註冊'
+                    message: '找不到對應的第三方帳號，請先註冊',
+                    httpCode: 401
                 )
             );
         }

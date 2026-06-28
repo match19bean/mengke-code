@@ -68,3 +68,13 @@ it('verify/resend 在冷卻內回 422', function () {
     $this->postJson('/api/verify/resend', ['type' => 'sms', 'identifier' => '0912345678'])
         ->assertStatus(422);
 });
+
+it('已驗證帳號用錯誤密碼登入回 401', function () {
+    $this->postJson('/api/register', registerPayload());
+    \App\Models\User::where('email', 'ming@example.com')->update([
+        'phone_verified_at' => now(), 'email_verified_at' => now(),
+    ]);
+
+    $this->postJson('/api/login', ['email' => 'ming@example.com', 'password' => 'wrong-password'])
+        ->assertStatus(401);
+});

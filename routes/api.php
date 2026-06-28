@@ -13,6 +13,9 @@ Route::get('/health', function (): array {
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/socialRegister', [AuthController::class, 'socialRegister'])->name('socialRegister');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/verify/sms', [AuthController::class, 'verifySms'])->name('verify.sms');
+Route::post('/verify/email', [AuthController::class, 'verifyEmail'])->name('verify.email');
+Route::post('/verify/resend', [AuthController::class, 'resend'])->name('verify.resend');
 
 /*
 |--------------------------------------------------------------------------

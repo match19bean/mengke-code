@@ -69,6 +69,16 @@ it('verify/resend 在冷卻內回 422', function () {
         ->assertStatus(422);
 });
 
+it('resend 拒絕與 type 不符的 identifier 格式', function () {
+    // type=sms 但給非台灣手機格式 → failedValidation 走 APILib::ErrorReturn 預設 httpCode
+    $this->postJson('/api/verify/resend', ['type' => 'sms', 'identifier' => 'not-a-phone'])
+        ->assertStatus(500);
+
+    // type=email 但給手機號碼（非 email 格式）→ 同上
+    $this->postJson('/api/verify/resend', ['type' => 'email', 'identifier' => '0912345678'])
+        ->assertStatus(500);
+});
+
 it('已驗證帳號用錯誤密碼登入回 401', function () {
     $this->postJson('/api/register', registerPayload());
     \App\Models\User::where('email', 'ming@example.com')->update([

@@ -15,7 +15,12 @@ class ResendCodeRequest extends FormRequest
     {
         return [
             'type'       => ['required', Rule::in(VerificationTypeEnum::values())],
-            'identifier' => 'required|string',
+            'identifier' => [
+                'required',
+                'string',
+                Rule::when($this->input('type') === VerificationTypeEnum::Sms->value, ['regex:/^09\d{8}$/']),
+                Rule::when($this->input('type') === VerificationTypeEnum::Email->value, ['email']),
+            ],
         ];
     }
 

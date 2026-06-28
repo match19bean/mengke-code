@@ -11,12 +11,13 @@ use OpenApi\Attributes as OA;
     requestBody: new OA\RequestBody(
         required: true,
         content: new OA\JsonContent(
-            required: ['name', 'email', 'password', 'password_confirmation'],
+            required: ['name', 'email', 'password', 'password_confirmation', 'phone'],
             properties: [
                 new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'John Doe', description: '使用者名稱'),
                 new OA\Property(property: 'email', type: 'string', format: 'email', example: 'john@example.com', description: '電子郵件（唯一）'),
                 new OA\Property(property: 'password', type: 'string', format: 'password', minLength: 8, example: 'password123', description: '密碼（至少 8 字元）'),
                 new OA\Property(property: 'password_confirmation', type: 'string', format: 'password', minLength: 8, example: 'password123', description: '確認密碼（須與 password 相同）'),
+                new OA\Property(property: 'phone', description: '台灣手機號碼', type: 'string', example: '0912345678'),
             ]
         )
     ),
@@ -39,4 +40,6 @@ use OpenApi\Attributes as OA;
         ),
     ]
 )]
-class RegisterDoc {}
+class RegisterDoc
+{
+}

@@ -49,12 +49,42 @@ it('公開可取得課程詳情（含 meetings 欄位）', function () {
         ->assertJsonPath('data.data.title', $course->title);
 });
 
+it('查無課程詳情時回傳 404（APILib ErrorReturn 格式）', function () {
+    // 不存在的課程主鍵
+    $this->getJson('/api/courses/999999')
+        ->assertStatus(404)
+        ->assertJsonPath('source', 'CourseController')
+        ->assertJsonPath('message', '查無此課程');
+});
+
+it('更新不存在的課程時回傳 404', function () {
+    [$user] = makeCourseTeacher();
+
+    Sanctum::actingAs($user);
+
+    $this->putJson('/api/courses/999999', ['title' => '更新不存在的課程'])
+        ->assertStatus(404)
+        ->assertJsonPath('source', 'CourseController')
+        ->assertJsonPath('message', '查無此課程');
+});
+
+it('刪除不存在的課程時回傳 404', function () {
+    [$user] = makeCourseTeacher();
+
+    Sanctum::actingAs($user);
+
+    $this->deleteJson('/api/courses/999999')
+        ->assertStatus(404)
+        ->assertJsonPath('source', 'CourseController')
+        ->assertJsonPath('message', '查無此課程');
+});
+
 it('未登入不可建立課程（401）', function () {
     [, $teacher] = makeCourseTeacher();
 
     $this->postJson('/api/courses', [
         'user_teacher_id' => $teacher->id,
-        'title' => '測試課程',
+        'title'           => '測試課程',
     ])->assertUnauthorized();
 });
 
@@ -66,7 +96,7 @@ it('老師不可用他人 user_teacher_id 建立課程（403）', function () {
 
     $this->postJson('/api/courses', [
         'user_teacher_id' => $teacherB->id,
-        'title' => '冒用他人身分的課程',
+        'title'           => '冒用他人身分的課程',
     ])->assertForbidden();
 });
 
@@ -77,12 +107,12 @@ it('本人老師可建立自己的課程', function () {
 
     $this->postJson('/api/courses', [
         'user_teacher_id' => $teacher->id,
-        'title' => '我的日文課',
+        'title'           => '我的日文課',
     ])->assertOk()
         ->assertJsonPath('data.data.title', '我的日文課');
 
     $this->assertDatabaseHas('courses', [
-        'title' => '我的日文課',
+        'title'           => '我的日文課',
         'user_teacher_id' => $teacher->id,
     ]);
 });
@@ -95,7 +125,7 @@ it('admin 可代任何老師建立課程', function () {
 
     $this->postJson('/api/courses', [
         'user_teacher_id' => $teacher->id,
-        'title' => '由管理員建立',
+        'title'           => '由管理員建立',
     ])->assertOk();
 });
 

@@ -87,7 +87,8 @@
                                     "name",
                                     "email",
                                     "password",
-                                    "password_confirmation"
+                                    "password_confirmation",
+                                    "phone"
                                 ],
                                 "properties": {
                                     "name": {
@@ -115,6 +116,11 @@
                                         "format": "password",
                                         "example": "password123",
                                         "minLength": 8
+                                    },
+                                    "phone": {
+                                        "description": "台灣手機號碼",
+                                        "type": "string",
+                                        "example": "0912345678"
                                     }
                                 },
                                 "type": "object"
@@ -145,6 +151,60 @@
                     },
                     "500": {
                         "description": "伺服器錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/verify/resend": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "重新發送驗證碼",
+                "description": "依 type（sms / email）對 identifier 重發 OTP，60 秒內冷卻會回 422。",
+                "operationId": "6f92e01e754a3976f60bf77411fc23e9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "type",
+                                    "identifier"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "example": "sms",
+                                        "enum": [
+                                            "sms",
+                                            "email"
+                                        ]
+                                    },
+                                    "identifier": {
+                                        "description": "手機號或 email（依 type）",
+                                        "type": "string",
+                                        "example": "0912345678"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "已重新發送"
+                    },
+                    "422": {
+                        "description": "冷卻中 / 參數錯誤",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -245,6 +305,105 @@
                     },
                     "500": {
                         "description": "伺服器錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/verify/sms": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "手機簡訊驗證",
+                "description": "提交手機收到的 6 位數驗證碼，通過後寫入 phone_verified_at。",
+                "operationId": "37c0aeadba6c48329d4053fe2682fa5f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "0912345678"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "123456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "驗證成功"
+                    },
+                    "422": {
+                        "description": "驗證碼錯誤 / 過期 / 次數過多",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/verify/email": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Email 驗證",
+                "description": "提交 Email 收到的 6 位數驗證碼，通過後寫入 email_verified_at。",
+                "operationId": "92d5b5b5e6dcdc53e168f1d0658676bd",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "123456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "驗證成功"
+                    },
+                    "422": {
+                        "description": "驗證碼錯誤 / 過期 / 次數過多",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -928,12 +1087,12 @@
                     },
                     "category": {
                         "type": "string",
-                        "example": "language",
+                        "example": "club",
                         "nullable": true
                     },
                     "difficulty": {
                         "type": "string",
-                        "example": "beginner",
+                        "example": "B1-B2",
                         "nullable": true
                     },
                     "primary_tags": {

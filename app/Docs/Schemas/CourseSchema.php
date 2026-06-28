@@ -67,8 +67,8 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'subtitle', type: 'string', nullable: true),
         new OA\Property(property: 'cover_image', type: 'string', nullable: true),
         new OA\Property(property: 'language', type: 'string', nullable: true, example: 'ja'),
-        new OA\Property(property: 'category', type: 'string', nullable: true, example: 'language'),
-        new OA\Property(property: 'difficulty', type: 'string', nullable: true, example: 'beginner'),
+        new OA\Property(property: 'category', type: 'string', nullable: true, example: 'club'),
+        new OA\Property(property: 'difficulty', type: 'string', nullable: true, example: 'B1-B2'),
         new OA\Property(property: 'primary_tags', type: 'array', items: new OA\Items(type: 'string'), nullable: true),
         new OA\Property(property: 'schedule_days', type: 'array', items: new OA\Items(type: 'string'), nullable: true),
         new OA\Property(property: 'schedule_text', type: 'string', nullable: true),
@@ -136,4 +136,6 @@ use OpenApi\Attributes as OA;
         ),
     ]
 )]
-class CourseSchema {}
+class CourseSchema
+{
+}

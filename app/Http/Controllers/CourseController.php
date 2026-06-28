@@ -12,6 +12,7 @@ use App\Models\CourseMeeting;
 use App\Models\UserTeacher;
 use App\Repositories\CourseRepository;
 use App\Services\CourseService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -30,7 +31,7 @@ class CourseController extends Controller
     public function __construct()
     {
         // 依專案慣例，相依物件於建構式內直接 new（非 DI）
-        $this->courseService    = new CourseService();
+        $this->courseService = new CourseService();
         $this->courseRepository = new CourseRepository();
     }
 
@@ -60,12 +61,13 @@ class CourseController extends Controller
     /**
      * 課程詳情（公開，token 選擇性）。
      *
-     * route model binding 取得的 $course 預設未帶關聯，這裡補載並注入會議的 course。
+     * 不使用 route model binding，改以 CourseRepository::findById() 查詢，
+     * 查無此課程時統一回傳 APILib 的 404 ErrorReturn（見 findCourseOrFail()）。
      */
-    public function show(Course $course): JsonResponse
+    public function show(string $course): JsonResponse
     {
-        // 補載詳情所需關聯（meeting_url 判斷需要 teacher / students）
-        $course->load(['teacher', 'students', 'meetings']);
+        // 查無課程即丟出 404；findById 已 eager load teacher / students / meetings
+        $course = $this->findCourseOrFail($course);
 
         // 內嵌會議共用同一個已載入關聯的 course，避免 Resource 內逐筆查詢
         $course->meetings->each(
@@ -101,8 +103,11 @@ class CourseController extends Controller
     /**
      * 更新課程（限本人老師或 admin）。
      */
-    public function update(UpdateCourseRequest $request, Course $course): JsonResponse
+    public function update(UpdateCourseRequest $request, string $course): JsonResponse
     {
+        // 查無課程先回 404，再做權限檢查
+        $course = $this->findCourseOrFail($course);
+
         // 僅該課程本人老師或 admin 可更新
         $this->authorizeManage($course);
 
@@ -118,14 +123,37 @@ class CourseController extends Controller
     /**
      * 刪除課程（軟刪除，限本人老師或 admin）。
      */
-    public function destroy(Course $course): JsonResponse
+    public function destroy(string $course): JsonResponse
     {
+        // 查無課程先回 404，再做權限檢查
+        $course = $this->findCourseOrFail($course);
+
         // 僅該課程本人老師或 admin 可刪除
         $this->authorizeManage($course);
 
         $this->courseService->delete($course);
 
         return APILib::SuccessReturn();
+    }
+
+    /**
+     * 依主鍵取得課程，查無此課程時統一回傳 APILib 的 404 ErrorReturn。
+     *
+     * 沿用專案慣例，以 HttpResponseException 中斷流程並回傳統一錯誤格式
+     * （比照 Service / FormRequest 的 APILib::ErrorReturn 寫法）；
+     * findById 會一併 eager load teacher / students / meetings。
+     */
+    private function findCourseOrFail(string $courseId): Course
+    {
+        $course = $this->courseRepository->findById((int) $courseId);
+
+        if ($course === null) {
+            throw new HttpResponseException(
+                APILib::ErrorReturn('CourseController', '查無此課程', '', 404)
+            );
+        }
+
+        return $course;
     }
 
     /**

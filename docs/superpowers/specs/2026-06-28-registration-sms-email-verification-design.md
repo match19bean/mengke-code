@@ -76,22 +76,37 @@ User (會員) 1 ──< VerificationCode (一次性驗證碼，sms / email 兩�
 
 ## 兩個獨立 Service
 
-### `SmsService`（SMS 單獨發送，provider-agnostic 命名）
+### SMS 子系統（已存在，台灣手機專用）
 
-- 類別與設定皆採 **通用命名**，不綁特定供應商；目前實作對接 Mitake v2.14，但對外介面與檔名不出現 Mitake，未來換商只需改 `SmsService` 內部 + `config/sms.php`。
-- **不建 interface / driver / manager 抽象層**（YAGNI：只有一家供應商；待真正出現第二家再抽，避免單一實作的過度設計）。
-- 憑證放 `config/sms.php`（讀 `.env`：`SMS_USERNAME`、`SMS_PASSWORD`、`SMS_BASE_URL`），**不在程式內直接 `env()`**。
-- `SMS_BASE_URL`＝三竹提供的網域名稱（PDF 寫 `{三竹網域名稱}`，未寫死，需向三竹申請後填入）。
-- `send(string $phone, string $message): bool`
-  - `POST {base_url}/api/mtk/SmSend?CharsetURL=UTF-8`（`CharsetURL` 為 query string）
-  - Request 參數：`username`、`password`、`dstaddr`（收訊號碼，格式 `0912345678`，與本案 phone 驗證一致）、`smbody`（內容，**須 URL encode**；如需換行填 ASCII Code 6，本案 OTP 不需要）
-  - 回傳為 key=value 文字（含 `statuscode`、`msgid`、`AccountPoint`）
-  - **成功判定**：`statuscode` 為非負數字（`0` 預約中／`1`、`2` 已送達業者／`4` 已送達手機）→ 成功，即時發送預期回 `1`；為**字母或負值即失敗**（`e` 帳密錯、`v` 無效手機號、`*` 系統錯、`s` 帳務失敗…，見 PDF 附錄二）
-  - 失敗 → `throw new HttpResponseException(APILib::ErrorReturn(source: 'SmsService', ...))`
-- `queryBalance(): int`
-  - **`POST {base_url}/api/mtk/SmQuery`（不帶 `msgid` 參數即為帳號餘額查詢）**，回傳 `AccountPoint=剩餘額度`，解析後回傳（可單獨呼叫）
+採用專案**既有的 SMS 子系統**（非新建精簡 service），含 DB 發送記錄、黑名單、點數通知。對接 Mitake v2.14。**僅接受台灣手機號碼 `09XXXXXXXX`，不處理國碼**。
 
-> Mitake 整合細節已對照 `HTTP_MitakeAPI_v2.14.pdf`（透過 ghostscript 抽文字）核對：`SmSend` 單筆發送、`SmQuery` 帳號餘額查詢、附錄二 statuscode 對照表。連線須 TLS v1.2 以上、併發連線 ≤ 15 條、發送主機 IP 需先向三竹鎖定。
+**組成**
+
+- `app/Http/Controllers/SMSController::SendSMS(Request)`：入口，驗證 `systemId / systemName / phone / message`，`phone` 以 `APILib::verityPhone()`（`/^09[0-9]{8}$/`）驗格式後交給 Service。
+- `app/Services/SMSService::Send($systemId, $systemName, $phone, $subject, $message)`：黑名單檢查 → 寫 `sms_send` 記錄 → `POST {SMS_URL}/api/mtk/SmSend?CharsetURL=UTF8`（`dstaddr=$phone`、`smbody=$message`、`destname=$systemName`、`smsPointFlag=1`）→ 解析回應 → 回寫 `sms_id / cost / status` → 點數低於門檻時 Google Chat 通知。
+- `app/Models/SMSSend`（`sms_send` 表，UUID 主鍵、SoftDeletes）、`app/Repositories/SMSSendRepository`。
+- `app/Models/SMSBlackList`（`black_list` 表）、`app/Repositories/SMSBlackListRepository::SelectByPhone($phone)`（單一台灣號碼比對）。
+
+**台灣化改寫（本次）**
+
+- `sms_send`、`black_list` 兩張表 **移除 `country_code`、`phone_number` 欄位**，只保留單一 `phone`（`09XXXXXXXX`）。
+- `SMSController::SendSMS` 移除 `countryCode`、`phoneNumber` 參數與其驗證，改用 `APILib::verityPhone()` 驗台灣格式。
+- `SMSService::Send` 簽章去掉 `$countryCode`、`$phoneNumber`；`dstaddr` 直接帶 `$phone`。
+- `SMSBlackListRepository::SelectByPhone` 改單一參數，只查 `phone`。
+
+**回應解析（既有 `ParseMitakeSendResponse`）**
+
+- 回傳 key=value 文字，`msgid` 非空且 `statuscode` 為數字 → 視為成功；對照 PDF 附錄二（字母如 `e` 帳密錯、`v` 無效手機號、`*` 系統錯為失敗）。
+- 連線須 TLS v1.2 以上、併發 ≤ 15 條、發送主機 IP 需先向三竹鎖定。
+- 設定走 `config/sms.php`（`sms.url` / `sms.account` / `sms.password` / `sms.points_warning`），對應 `.env`：`SMS_URL`（三竹網域，PDF 寫 `{三竹網域名稱}`）、`SMS_ACC`、`SMS_MIMA`、`SMS_POINTS_WARNING`。
+
+> **已修（本次一併）**：
+> 1. `SMSService` 改走 `config('sms.*')`，不再直接 `env()`。
+> 2. `SMSController` / `SMSService` 回應對齊本專案 `APILib`：`SuccessReturn([...])` 傳單一陣列、`ErrorReturn(source, message, systemMessage, httpCode)` 改帶可讀中文訊息（取代別專案遺留的數字碼）。
+>
+> **仍保留（僅記錄，可接受）**：`SMSSend` model 用 `boot()`＋`Str::uuid()`；本案 `users` 等改用 `Str::ulid()`，風格不一致。
+
+**接入驗證流程**：`VerificationService` 發送 SMS OTP 時呼叫 `SMSService::Send(...)`，`systemName` 帶固定來源識別（如 `register-otp`），`message` 帶 OTP 內容。
 
 ### `MailOtpService`（Email 單獨發送）
 
@@ -103,11 +118,11 @@ User (會員) 1 ──< VerificationCode (一次性驗證碼，sms / email 兩�
 
 ## VerificationService（編排）
 
-- `new SmsService()` + `new MailOtpService()`（沿用專案非 DI 慣例）。
+- `new SMSService()` + `new MailOtpService()`（沿用專案非 DI 慣例）。
 - `issue(string $type, string $identifier): void`
   - rate limit / 冷卻檢查（見下）
   - 產生 6 位數字碼，作廢同 `(type, identifier)` 舊碼，寫入 `verification_codes`（`expires_at = now()+10min`）
-  - 依 `type` 呼叫 `MitakeSmsService` 或 `MailOtpService` 發送
+  - 依 `type` 呼叫 `SMSService::Send(...)`（sms）或 `MailOtpService::send(...)`（email）發送
 - `verify(string $type, string $identifier, string $code): bool`
   - 取最新一筆未驗證碼，檢查未過期、`attempts < 5`、`code` 相符
   - 成功 → 寫 `verified_at`，並回寫對應 `users.phone_verified_at` / `email_verified_at`
@@ -133,27 +148,28 @@ User (會員) 1 ──< VerificationCode (一次性驗證碼，sms / email 兩�
 
 ## 防濫用 / 邊界條件
 
-- **寄送冷卻**：同 `(type, identifier)` 60 秒內不可重發（複用既有 `RateLimiterService`）。
-- **碼有效期**：10 分鐘。
-- **錯誤上限**：同一碼錯 5 次即失效，需重發。
-- 驗證成功或過期的碼即失效（不可重複使用）。
-- Mitake 發送計費 → 任何 SMS 發送前先過 rate limit。
+- **寄送冷卻**：同 `(type, identifier)` 60 秒內不可重發。以 DB 判斷（最新一筆未驗證碼的 `created_at` 在 60 秒內即拒絕），不依賴 `RateLimiterService`（該服務是 Livewire 登入節流的 UI 工具，用途不符）。
+- **碼有效期**：10 分鐘（`expires_at`）。
+- **錯誤上限**：同一碼錯 5 次即失效（`attempts`），需重發。
+- 驗證成功或過期的碼即失效（不可重複使用）；重發時作廢同 `(type, identifier)` 舊未驗證碼。
+- Mitake 發送計費 → 發送前先過冷卻檢查。
 
 ---
 
 ## 待新增檔案
 
-- `config/sms.php`
 - Migration：`users` 加 `phone` / `phone_verified_at`；建立 `verification_codes`
 - `app/Enums/VerificationTypeEnum.php`（`Sms` / `Email`，`use EnumToArray`）
 - `app/Models/VerificationCode.php`
 - `app/Repositories/VerificationCodeRepository.php`（比照 `UserRepository`）
-- `app/Services/{SmsService,MailOtpService,VerificationService}.php`
+- `app/Services/{MailOtpService,VerificationService}.php`
 - `app/Mail/OtpCodeMail.php` + 對應 blade view
 - `app/Http/Requests/Auth/{VerifySmsRequest,VerifyEmailRequest,ResendCodeRequest}.php`
 - `app/Http/Controllers/AuthController.php` 加 `verifySms` / `verifyEmail` / `resend` 方法
 - Swagger Docs：`app/Docs/Auth/*`（register/verify/resend，與 API 同 commit）
 - 測試：`tests/Feature/RegistrationVerificationTest`（含 SMS / Mail fake）
+
+> SMS 子系統（`SMSController` / `SMSService` / `SMSSend` / `SMSBlackList` / `sms_send` / `black_list`）**已存在並已台灣化**，不需新建。
 
 ## 待修改檔案
 
@@ -161,7 +177,14 @@ User (會員) 1 ──< VerificationCode (一次性驗證碼，sms / email 兩�
 - `app/Http/Requests/Auth/FrontendRegisterRequest.php`：加 `phone` 規則
 - `app/Models/User.php`：`phone_verified_at` cast、`$fillable`/`$guarded` 確認
 - `app/Services/AuthService.php`：`register()` 改不發 token + issue OTP；`login()` 加未驗證擋下
-- `.env.example`：`SMS_*`、Gmail SMTP `MAIL_*`
+- `.env.example`：`SMS_URL` / `SMS_ACC` / `SMS_MIMA` / `SMS_POINTS_WARNING`、Gmail SMTP `MAIL_*`
+
+## 已完成（本次）
+
+- `sms_send` / `black_list` migration：移除 `country_code`、`phone_number`，收斂為單一 `phone`（`09XXXXXXXX`）；兩表已實跑 migrate
+- `SMSController::SendSMS`、`SMSService::Send`、`SMSBlackListRepository::SelectByPhone`：去國碼、改台灣手機格式（`APILib::verityPhone()`）
+- 新增 `config/sms.php`，`SMSService` 改走 `config('sms.*')`（移除直接 `env()`）
+- `SMSController` / `SMSService` 回應對齊本專案 `APILib`（`SuccessReturn([...])`、`ErrorReturn(source, message, …)` 帶中文訊息）
 
 ---
 

@@ -3,12 +3,10 @@
 namespace App\Models;
 
 use App\Casts\EncryptedDate;
-use App\Enums\CompanyTypeEnum;
 use App\Enums\RolesEnum;
 use App\Notifications\CustomResetPassword;
 use App\Notifications\CustomVerifyEmail;
 use App\Observers\UserObserver;
-use App\Traits\BootedMethodOfModel;
 use App\Traits\DefaultMediaConversion;
 use App\Traits\HasPoints;
 use App\Traits\HasUlid;
@@ -24,8 +22,6 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -114,9 +110,10 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
     protected function casts(): array
     {
         return [
-            'email_verified_at'                 => 'datetime',
-            'password'                          => 'hashed',
-            'birthday'                          => EncryptedDate::class,
+            'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'password'          => 'hashed',
+            'birthday'          => EncryptedDate::class,
         ];
     }
 
@@ -237,6 +234,11 @@ class User extends Authenticatable implements FilamentUser, HasMedia, MustVerify
     public function studentProfile(): HasOne
     {
         return $this->hasOne(UserStudent::class);
+    }
+
+    public function socialMaps(): HasMany
+    {
+        return $this->hasMany(SocialMap::class);
     }
 
 }

@@ -67,6 +67,17 @@ class Course extends Model
     }
 
     /**
+     * 課程的所有上課會議場次（一門課對多場會議）。
+     *
+     * @return HasMany<CourseMeeting, Course>
+     */
+    public function meetings(): HasMany
+    {
+        // 外鍵 course_id 由 Eloquent 依慣例自動推導
+        return $this->hasMany(CourseMeeting::class);
+    }
+
+    /**
      * @return BelongsToMany<CourseBundle, Course>
      */
     public function bundles(): BelongsToMany

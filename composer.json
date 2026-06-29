@@ -9,7 +9,9 @@
   "license": "MIT",
   "require": {
     "php": "^8.4",
+    "ext-curl": "*",
     "ext-dom": "*",
+    "ext-http": "*",
     "ext-libxml": "*",
     "ext-mbstring": "*",
     "ext-openssl": "*",
@@ -23,6 +25,7 @@
     "codeat3/blade-fluentui-system-icons": "^1.34",
     "codeat3/blade-unicons": "^1.9",
     "cybercog/laravel-love": "^10.0",
+    "darkaonline/l5-swagger": "^11.0",
     "dedoc/scramble": "^0.12.9",
     "ecpay/sdk": "^1.1",
     "eightynine/filament-excel-import": "^4.0",

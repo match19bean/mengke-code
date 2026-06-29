@@ -1,0 +1,1511 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Content Integration API",
+        "description": "Content Integration API Documentation",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/"
+        }
+    ],
+    "paths": {
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "登入",
+                "description": "支援兩種登入方式：\n1. **Email + 密碼**：傳入 `email` 與 `password`。\n2. **第三方登入**：傳入 `provider` 與 `provider_user_id`（需已透過 `/socialRegister` 完成綁定）。",
+                "operationId": "64afc0a5c03d69df1a8f1459b4512ef9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/EmailLoginRequest"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/SocialLoginRequest"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "登入成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "帳號或密碼錯誤 / 找不到對應的第三方帳號",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "驗證失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "一般帳號註冊",
+                "description": "使用 email + 密碼建立新帳號，成功後回傳使用者資訊與 Sanctum Token。",
+                "operationId": "e96f51566cefefc6415a68409f445d13",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation",
+                                    "phone"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "使用者名稱",
+                                        "type": "string",
+                                        "example": "John Doe",
+                                        "maxLength": 255
+                                    },
+                                    "email": {
+                                        "description": "電子郵件（唯一）",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "description": "密碼（至少 8 字元）",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "description": "確認密碼（須與 password 相同）",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123",
+                                        "minLength": 8
+                                    },
+                                    "phone": {
+                                        "description": "台灣手機號碼",
+                                        "type": "string",
+                                        "example": "0912345678"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "註冊成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "驗證失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "伺服器錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/verify/resend": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "重新發送驗證碼",
+                "description": "依 type（sms / email）對 identifier 重發 OTP，60 秒內冷卻會回 422。",
+                "operationId": "6f92e01e754a3976f60bf77411fc23e9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "type",
+                                    "identifier"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "example": "sms",
+                                        "enum": [
+                                            "sms",
+                                            "email"
+                                        ]
+                                    },
+                                    "identifier": {
+                                        "description": "手機號或 email（依 type）",
+                                        "type": "string",
+                                        "example": "0912345678"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "已重新發送"
+                    },
+                    "422": {
+                        "description": "冷卻中 / 參數錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/socialRegister": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "第三方帳號註冊",
+                "description": "使用第三方 OAuth 資訊建立新帳號，並同步綁定社群帳號。成功後回傳使用者資訊與 Sanctum Token。",
+                "operationId": "59438d06f6f60a6d7213ff8c8476b1ab",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "provider",
+                                    "provider_user_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "使用者名稱",
+                                        "type": "string",
+                                        "example": "John Doe",
+                                        "maxLength": 255
+                                    },
+                                    "email": {
+                                        "description": "電子郵件",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com",
+                                        "maxLength": 255
+                                    },
+                                    "provider": {
+                                        "description": "第三方登入來源",
+                                        "type": "string",
+                                        "example": "google",
+                                        "enum": [
+                                            "google",
+                                            "line",
+                                            "facebook"
+                                        ]
+                                    },
+                                    "provider_user_id": {
+                                        "description": "第三方平台的使用者 ID",
+                                        "type": "string",
+                                        "example": "1234567890"
+                                    },
+                                    "access_token": {
+                                        "description": "第三方 Access Token（選填）",
+                                        "type": "string",
+                                        "example": "ya29.abc...",
+                                        "nullable": true
+                                    },
+                                    "refresh_token": {
+                                        "description": "第三方 Refresh Token（選填）",
+                                        "type": "string",
+                                        "example": "1//abc...",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "第三方註冊成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "驗證失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "伺服器錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/verify/sms": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "手機簡訊驗證",
+                "description": "提交手機收到的 6 位數驗證碼，通過後寫入 phone_verified_at。",
+                "operationId": "37c0aeadba6c48329d4053fe2682fa5f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "0912345678"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "123456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "驗證成功"
+                    },
+                    "422": {
+                        "description": "驗證碼錯誤 / 過期 / 次數過多",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/verify/email": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Email 驗證",
+                "description": "提交 Email 收到的 6 位數驗證碼，通過後寫入 email_verified_at。",
+                "operationId": "92d5b5b5e6dcdc53e168f1d0658676bd",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "123456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "驗證成功"
+                    },
+                    "422": {
+                        "description": "驗證碼錯誤 / 過期 / 次數過多",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/courses": {
+            "get": {
+                "tags": [
+                    "Course"
+                ],
+                "summary": "課程列表",
+                "description": "列出課程（公開）。帶 token 時，內嵌會議的 meeting_url 會依身分回傳。",
+                "operationId": "447e70928c0c8886cdf065374386acbb",
+                "responses": {
+                    "200": {
+                        "description": "成功"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Course"
+                ],
+                "summary": "建立課程",
+                "description": "建立課程。需 Sanctum token，且為本人老師（user_teacher_id 屬於自己）或 admin。",
+                "operationId": "87400588d5c2a2569bbb1a14885de967",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CourseStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "建立成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourseResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "未登入"
+                    },
+                    "403": {
+                        "description": "無權限"
+                    },
+                    "500": {
+                        "description": "驗證失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        },
+        "/api/courses/{course}": {
+            "get": {
+                "tags": [
+                    "Course"
+                ],
+                "summary": "課程詳情",
+                "description": "取得課程詳情（公開），含 meetings 清單。",
+                "operationId": "e46b94f29119a55a2f6028835576ab8b",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourseResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "找不到課程"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Course"
+                ],
+                "summary": "更新課程",
+                "description": "更新課程。需 Sanctum token，且為本人老師或 admin。",
+                "operationId": "475450af48a2d811c85d88225a372efa",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CourseStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "更新成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourseResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "無權限"
+                    },
+                    "404": {
+                        "description": "找不到課程"
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Course"
+                ],
+                "summary": "刪除課程",
+                "description": "刪除課程（軟刪除）。需 Sanctum token，且為本人老師或 admin。",
+                "operationId": "0d58135a062177fc1a6dc7f4fba280fd",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "刪除成功"
+                    },
+                    "403": {
+                        "description": "無權限"
+                    },
+                    "404": {
+                        "description": "找不到課程"
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        },
+        "/api/courses/{course}/meetings": {
+            "get": {
+                "tags": [
+                    "CourseMeeting"
+                ],
+                "summary": "會議列表",
+                "description": "列出指定課程的所有會議（公開）。",
+                "operationId": "112f3a7a4473889a4a4ff814485bf361",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功"
+                    },
+                    "404": {
+                        "description": "找不到課程"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "CourseMeeting"
+                ],
+                "summary": "建立會議",
+                "description": "建立會議並串接 Zoom 產生連結。需 Sanctum token，限本人老師或 admin。",
+                "operationId": "92413fadb2030dbf1cd6b5e9effe945a",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CourseMeetingStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "建立成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourseMeetingResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "未登入"
+                    },
+                    "403": {
+                        "description": "無權限"
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        },
+        "/api/courses/{course}/meetings/{meeting}": {
+            "get": {
+                "tags": [
+                    "CourseMeeting"
+                ],
+                "summary": "會議詳情",
+                "description": "取得單一會議詳情（公開）。meeting_url 依請求者身分與上課時間動態回傳。",
+                "operationId": "8a38acdf35fc945a88c9a93209e7c610",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "meeting",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourseMeetingResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "找不到課程或會議"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "CourseMeeting"
+                ],
+                "summary": "更新會議",
+                "description": "更新會議並同步 Zoom。需 Sanctum token，限本人老師或 admin。",
+                "operationId": "6ac77348e9a1fd2f6e2727c95e37f498",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "meeting",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CourseMeetingStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "更新成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CourseMeetingResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "無權限"
+                    },
+                    "404": {
+                        "description": "找不到課程或會議"
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "CourseMeeting"
+                ],
+                "summary": "刪除會議",
+                "description": "刪除會議並同步刪除 Zoom 會議。需 Sanctum token，限本人老師或 admin。",
+                "operationId": "98733922574cafeaf6609b5717717ea0",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "meeting",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "刪除成功"
+                    },
+                    "403": {
+                        "description": "無權限"
+                    },
+                    "404": {
+                        "description": "找不到課程或會議"
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        },
+        "/api/courses/{course}/meetings/{meeting}/start-meeting": {
+            "get": {
+                "tags": [
+                    "CourseMeeting"
+                ],
+                "summary": "老師開課取得 start_url",
+                "description": "老師開課：即時取得含 ZAK token 的 start_url（限上課前 2 小時內）。需 Sanctum token，限本人老師或 admin。",
+                "operationId": "5294893b71eccbd816a31afe10a5770d",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "meeting",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StartMeetingResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "無權限"
+                    },
+                    "404": {
+                        "description": "會議尚未建立 Zoom 連結"
+                    },
+                    "422": {
+                        "description": "尚未開放（距上課超過 2 小時）"
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        },
+        "/api/test/mail": {
+            "post": {
+                "tags": [
+                    "Test"
+                ],
+                "summary": "（測試）發送信件",
+                "description": "抽出寄信管道供測試：自訂收件者、主旨與內容（內容以 HTML 寄出）。僅 admin / super admin token 可呼叫。",
+                "operationId": "f3ac972ca544c278476c83bb1200656e",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "subject",
+                                    "message"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "description": "收件者信箱",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "demo@aitehub.com"
+                                    },
+                                    "subject": {
+                                        "description": "信件主旨",
+                                        "type": "string",
+                                        "example": "測試信件主旨"
+                                    },
+                                    "message": {
+                                        "description": "信件內容（支援 HTML）",
+                                        "type": "string",
+                                        "example": "<p>這是一封測試信件</p>"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "已寄出"
+                    },
+                    "403": {
+                        "description": "非 admin / super admin"
+                    },
+                    "422": {
+                        "description": "參數錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        },
+        "/api/test/sms": {
+            "post": {
+                "tags": [
+                    "Test"
+                ],
+                "summary": "（測試）發送簡訊",
+                "description": "抽出簡訊發送管道供測試：自訂手機號與訊息內容，走正式 SMSService。僅 admin / super admin token 可呼叫。",
+                "operationId": "3b1d09190e6b794a783f27d401e04e26",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone",
+                                    "message"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "description": "台灣手機號（09 開頭 10 碼）",
+                                        "type": "string",
+                                        "example": "0912345678"
+                                    },
+                                    "message": {
+                                        "description": "簡訊內容",
+                                        "type": "string",
+                                        "example": "這是一封測試簡訊"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "已發送"
+                    },
+                    "403": {
+                        "description": "非 admin / super admin，或號碼在黑名單"
+                    },
+                    "422": {
+                        "description": "參數錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "簡訊發送失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "EmailLoginRequest": {
+                "title": "Email 登入",
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "description": "電子郵件",
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    },
+                    "password": {
+                        "description": "密碼",
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    }
+                },
+                "type": "object"
+            },
+            "SocialLoginRequest": {
+                "title": "第三方登入",
+                "required": [
+                    "provider",
+                    "provider_user_id"
+                ],
+                "properties": {
+                    "provider": {
+                        "description": "第三方登入來源",
+                        "type": "string",
+                        "example": "google",
+                        "enum": [
+                            "google",
+                            "line",
+                            "facebook",
+                            "apple"
+                        ]
+                    },
+                    "provider_user_id": {
+                        "description": "第三方平台的使用者 ID",
+                        "type": "string",
+                        "example": "1234567890"
+                    }
+                },
+                "type": "object"
+            },
+            "CourseMeeting": {
+                "title": "課程會議",
+                "properties": {
+                    "id": {
+                        "description": "課程與課程會議相關的 OpenAPI Schema 定義。",
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "ulid": {
+                        "type": "string",
+                        "example": "01HQZDEF12345678901234567"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "第 1 週 五十音",
+                        "nullable": true
+                    },
+                    "start_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-06-10T19:00:00.000000Z"
+                    },
+                    "end_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-06-10T21:00:00.000000Z"
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "scheduled",
+                        "enum": [
+                            "scheduled",
+                            "started",
+                            "ended",
+                            "cancelled"
+                        ]
+                    },
+                    "meeting_url": {
+                        "description": "依請求者身分與時間動態回傳：未登入為 null；已報名學生於上課前 15 分鐘~結束間為 join_url；本人老師/admin 一律為 join_url。start_url 不在此，需另呼叫 start-meeting。",
+                        "type": "string",
+                        "example": "https://zoom.us/j/987654321",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Course": {
+                "title": "課程",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "ulid": {
+                        "type": "string",
+                        "example": "01HQZABCDE12345678901234"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "日文初級班"
+                    },
+                    "subtitle": {
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "published",
+                        "enum": [
+                            "draft",
+                            "published",
+                            "archived"
+                        ]
+                    },
+                    "language": {
+                        "type": "string",
+                        "example": "ja",
+                        "nullable": true
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "language",
+                        "nullable": true
+                    },
+                    "difficulty": {
+                        "type": "string",
+                        "example": "beginner",
+                        "nullable": true
+                    },
+                    "teacher": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "display_name": {
+                                "type": "string",
+                                "example": "王老師"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "max_students": {
+                        "type": "integer",
+                        "example": 20,
+                        "nullable": true
+                    },
+                    "meetings": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CourseMeeting"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-05-30T00:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-05-30T00:00:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
+            "CourseStoreRequest": {
+                "title": "建立課程請求",
+                "required": [
+                    "user_teacher_id",
+                    "title"
+                ],
+                "properties": {
+                    "user_teacher_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "日文初級班"
+                    },
+                    "subtitle": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cover_image": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "language": {
+                        "type": "string",
+                        "example": "ja",
+                        "nullable": true
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "club",
+                        "nullable": true
+                    },
+                    "difficulty": {
+                        "type": "string",
+                        "example": "B1-B2",
+                        "nullable": true
+                    },
+                    "primary_tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    },
+                    "schedule_days": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    },
+                    "schedule_text": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "max_students": {
+                        "type": "integer",
+                        "example": 20,
+                        "nullable": true
+                    },
+                    "is_limited_time": {
+                        "type": "boolean",
+                        "example": false,
+                        "nullable": true
+                    },
+                    "limited_until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "allow_repeat_enrollment": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "repeat_enrollment_limit": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "requires_homework_review": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "goal": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "outline": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        },
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "draft",
+                            "published",
+                            "archived"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "CourseMeetingStoreRequest": {
+                "title": "建立課程會議請求",
+                "required": [
+                    "start_at",
+                    "end_at"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "第 1 週 五十音",
+                        "nullable": true
+                    },
+                    "start_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-06-10 19:00:00"
+                    },
+                    "end_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-06-10 21:00:00"
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "scheduled",
+                            "started",
+                            "ended",
+                            "cancelled"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "CourseResponse": {
+                "title": "單一課程回應",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "success"
+                    },
+                    "data": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/components/schemas/Course"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "CourseMeetingResponse": {
+                "title": "單一會議回應",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "success"
+                    },
+                    "data": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/components/schemas/CourseMeeting"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "StartMeetingResponse": {
+                "title": "開課 start_url 回應",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "success"
+                    },
+                    "data": {
+                        "properties": {
+                            "start_url": {
+                                "type": "string",
+                                "example": "https://zoom.us/s/987654321?zak=..."
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "User": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "ulid": {
+                        "type": "string",
+                        "example": "01HQZABCDE12345678901234"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "John Doe"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    },
+                    "email_verified_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "company_id": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "avatar_url": {
+                        "type": "string",
+                        "example": "/assets/img/celebrities/blank.png"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T00:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T00:00:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthResponse": {
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "success"
+                    },
+                    "data": {
+                        "properties": {
+                            "user": {
+                                "$ref": "#/components/schemas/User"
+                            },
+                            "token": {
+                                "type": "string",
+                                "example": "1|abc123xyz456..."
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorResponse": {
+                "properties": {
+                    "source": {
+                        "type": "string",
+                        "example": "AuthService"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "錯誤訊息描述"
+                    }
+                },
+                "type": "object"
+            },
+            "ValidationErrorResponse": {
+                "properties": {
+                    "source": {
+                        "type": "string",
+                        "example": "Frontend Login"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Email address is required."
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "Authorization": {
+                "type": "apiKey",
+                "name": "Authorization",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Course",
+            "description": "Course"
+        },
+        {
+            "name": "CourseMeeting",
+            "description": "CourseMeeting"
+        },
+        {
+            "name": "Test",
+            "description": "Test"
+        }
+    ]
+}

@@ -59,10 +59,7 @@ class CourseResource extends Resource
             TextInput::make('subtitle')
                 ->label('副標題')
                 ->maxLength(255),
-            TextInput::make('meeting_url')
-                ->label('課程連結')
-                ->url()
-                ->maxLength(255),
+            // 課程連結改由 CourseMeeting（每場會議）管理，故此處移除 meeting_url 欄位
             FileUpload::make('cover_image')
                 ->label('課程封面')
                 ->directory('courses/covers')

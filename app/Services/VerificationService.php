@@ -50,7 +50,8 @@ class VerificationService
         ]);
 
         if ($type === VerificationTypeEnum::Sms->value) {
-            $this->sendSms($identifier, $code);
+            // TODO::待 SMS 電信服務商申辦完畢後再開啟
+            // $this->sendSms($identifier, $code);
         } else {
             $this->mailOtpService->send($identifier, $code);
         }

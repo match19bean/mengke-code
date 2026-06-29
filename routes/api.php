@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseMeetingController;
+use App\Http\Controllers\TestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function (): array {
@@ -48,4 +49,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     // 老師開課：即時取得含 ZAK token 的 start_url
     Route::get('/courses/{course}/meetings/{meeting}/start-meeting', [CourseMeetingController::class, 'startMeeting'])->name('courses.meetings.start');
+
+    // 測試用：簡訊 / 信件發送（FormRequest authorize 限 admin / super admin）
+    Route::post('/test/sms', [TestController::class, 'sendSms'])->name('test.sms');
+    Route::post('/test/mail', [TestController::class, 'sendMail'])->name('test.mail');
 });

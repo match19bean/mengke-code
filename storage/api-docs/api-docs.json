@@ -877,6 +877,141 @@
                     }
                 ]
             }
+        },
+        "/api/test/mail": {
+            "post": {
+                "tags": [
+                    "Test"
+                ],
+                "summary": "（測試）發送信件",
+                "description": "抽出寄信管道供測試：自訂收件者、主旨與內容（內容以 HTML 寄出）。僅 admin / super admin token 可呼叫。",
+                "operationId": "f3ac972ca544c278476c83bb1200656e",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "subject",
+                                    "message"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "description": "收件者信箱",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "demo@aitehub.com"
+                                    },
+                                    "subject": {
+                                        "description": "信件主旨",
+                                        "type": "string",
+                                        "example": "測試信件主旨"
+                                    },
+                                    "message": {
+                                        "description": "信件內容（支援 HTML）",
+                                        "type": "string",
+                                        "example": "<p>這是一封測試信件</p>"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "已寄出"
+                    },
+                    "403": {
+                        "description": "非 admin / super admin"
+                    },
+                    "422": {
+                        "description": "參數錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
+        },
+        "/api/test/sms": {
+            "post": {
+                "tags": [
+                    "Test"
+                ],
+                "summary": "（測試）發送簡訊",
+                "description": "抽出簡訊發送管道供測試：自訂手機號與訊息內容，走正式 SMSService。僅 admin / super admin token 可呼叫。",
+                "operationId": "3b1d09190e6b794a783f27d401e04e26",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone",
+                                    "message"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "description": "台灣手機號（09 開頭 10 碼）",
+                                        "type": "string",
+                                        "example": "0912345678"
+                                    },
+                                    "message": {
+                                        "description": "簡訊內容",
+                                        "type": "string",
+                                        "example": "這是一封測試簡訊"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "已發送"
+                    },
+                    "403": {
+                        "description": "非 admin / super admin，或號碼在黑名單"
+                    },
+                    "422": {
+                        "description": "參數錯誤",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "簡訊發送失敗",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Authorization": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -1367,6 +1502,10 @@
         {
             "name": "CourseMeeting",
             "description": "CourseMeeting"
+        },
+        {
+            "name": "Test",
+            "description": "Test"
         }
     ]
 }

@@ -101,6 +101,7 @@ class AuthService
         }
 
         // 帳號尚未完成雙重驗證時擋下登入
+        // TODO::待簡訊服務商申辦完後, 可進行簡訊驗證後開啟判斷
         // if (is_null($user->phone_verified_at) || is_null($user->email_verified_at))
         if (is_null($user->email_verified_at)) {
             throw new HttpResponseException(

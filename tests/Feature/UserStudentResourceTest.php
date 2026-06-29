@@ -11,7 +11,6 @@ use App\Models\CourseBundle;
 use App\Models\Course;
 use App\Models\User;
 use App\Models\UserStudent;
-use App\Models\UserTeacher;
 use Spatie\Permission\Models\Role;
 
 function resolveStudentAdminUser(): User
@@ -43,7 +42,6 @@ it('管理員可以建立與編輯學員資料', function () {
     $admin = resolveStudentAdminUser();
     $member = User::factory()->create();
     $otherMember = User::factory()->create();
-    $advisor = UserTeacher::factory()->create();
     $directCourse = Course::factory()->create();
     $extraCourse = Course::factory()->create();
     $bundleOnlyCourse = Course::factory()->create();
@@ -54,18 +52,17 @@ it('管理員可以建立與編輯學員資料', function () {
     $this->actingAs($admin)
         ->livewire(CreateUserStudent::class)
         ->fillForm([
-            'user_id'            => $member->id,
-            'student_no'         => '2017010001',
-            'display_name'       => '姜小文',
-            'gender'             => StudentGenderEnum::Female->value,
-            'target_language'    => CourseLanguageEnum::Ja->value,
-            'current_level'      => CourseDifficultyEnum::A1A2->value,
-            'goal_level'         => CourseDifficultyEnum::B1B2->value,
-            'advisor_teacher_id' => $advisor->id,
-            'courses'            => [$directCourse->id, $extraCourse->id],
-            'course_bundle_ids'  => [$courseBundle->id],
-            'notes'              => '初始學員建檔',
-            'active'             => true,
+            'user_id'           => $member->id,
+            'student_no'        => '2017010001',
+            'display_name'      => '姜小文',
+            'gender'            => StudentGenderEnum::Female->value,
+            'target_language'   => CourseLanguageEnum::Ja->value,
+            'current_level'     => CourseDifficultyEnum::A1A2->value,
+            'goal_level'        => CourseDifficultyEnum::B1B2->value,
+            'courses'           => [$directCourse->id, $extraCourse->id],
+            'course_bundle_ids' => [$courseBundle->id],
+            'notes'             => '初始學員建檔',
+            'active'            => true,
         ])
         ->call('create')
         ->assertHasNoFormErrors();

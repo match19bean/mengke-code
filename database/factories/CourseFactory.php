@@ -8,6 +8,7 @@ use App\Enums\CourseLanguageEnum;
 use App\Enums\CoursePrimaryTagEnum;
 use App\Enums\CourseScheduleDayEnum;
 use App\Enums\CourseStatusEnum;
+use App\Enums\CourseTypeEnum;
 use App\Models\Course;
 use App\Models\UserTeacher;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -26,6 +27,7 @@ class CourseFactory extends Factory
     {
         return [
             'user_teacher_id' => UserTeacher::factory(),
+            'type'            => CourseTypeEnum::FlippedLearning->value,
             'title'           => fake()->sentence(3),
             'subtitle'        => fake()->sentence(6),
             'meeting_url'     => fake()->url(),

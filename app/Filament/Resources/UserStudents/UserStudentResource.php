@@ -8,6 +8,7 @@ use App\Enums\StudentGenderEnum;
 use App\Filament\Resources\UserStudents\Pages\CreateUserStudent;
 use App\Filament\Resources\UserStudents\Pages\EditUserStudent;
 use App\Filament\Resources\UserStudents\Pages\ListUserStudents;
+use App\Filament\Resources\UserStudents\RelationManagers\TeacherBindingsRelationManager;
 use App\Models\CourseBundle;
 use App\Models\UserStudent;
 use Filament\Actions\BulkActionGroup;
@@ -122,11 +123,6 @@ class UserStudentResource extends Resource
                 ->columns(3),
             Section::make('關聯設定')
                 ->schema([
-                    Select::make('advisor_teacher_id')
-                        ->label('規劃師 / 導師')
-                        ->relationship('advisorTeacher', 'display_name')
-                        ->searchable()
-                        ->preload(),
                     Select::make('courses')
                         ->label('已報名課程')
                         ->relationship('courses', 'title')
@@ -178,9 +174,6 @@ class UserStudentResource extends Resource
                 TextColumn::make('goal_level')
                     ->label('目標程度')
                     ->formatStateUsing(fn ($state): string => $state?->getLabel() ?? '-'),
-                TextColumn::make('advisorTeacher.display_name')
-                    ->label('規劃師 / 導師')
-                    ->searchable(),
                 IconColumn::make('active')
                     ->label('啟用')
                     ->boolean(),
@@ -210,7 +203,9 @@ class UserStudentResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            TeacherBindingsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array
@@ -227,6 +222,6 @@ class UserStudentResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['advisorTeacher', 'courses']);
+        return parent::getEloquentQuery()->with(['teacherBindings.teacher', 'courses']);
     }
 }

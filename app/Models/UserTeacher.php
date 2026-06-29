@@ -30,7 +30,7 @@ class UserTeacher extends Model
     {
         return [
             'expertise_tags' => 'array',
-            'active' => 'boolean',
+            'active'         => 'boolean',
         ];
     }
 
@@ -51,10 +51,10 @@ class UserTeacher extends Model
     }
 
     /**
-     * @return HasMany<UserStudent, UserTeacher>
+     * @return HasMany<UserStudentTeacherBinding, UserTeacher>
      */
-    public function advisorStudents(): HasMany
+    public function studentBindings(): HasMany
     {
-        return $this->hasMany(UserStudent::class, 'advisor_teacher_id');
+        return $this->hasMany(UserStudentTeacherBinding::class, 'user_teacher_id');
     }
 }

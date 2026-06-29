@@ -6,6 +6,7 @@ use App\Enums\CourseCategoryEnum;
 use App\Enums\CourseDifficultyEnum;
 use App\Enums\CourseLanguageEnum;
 use App\Enums\CourseStatusEnum;
+use App\Enums\CourseTypeEnum;
 use App\Traits\HasUlid;
 use Database\Factories\CourseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,6 +46,7 @@ class Course extends Model
             'category'                 => CourseCategoryEnum::class,
             'difficulty'               => CourseDifficultyEnum::class,
             'status'                   => CourseStatusEnum::class,
+            'type'                     => CourseTypeEnum::class,
         ];
     }
 

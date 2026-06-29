@@ -8,6 +8,7 @@ use App\Enums\CourseLanguageEnum;
 use App\Enums\CoursePrimaryTagEnum;
 use App\Enums\CourseScheduleDayEnum;
 use App\Enums\CourseStatusEnum;
+use App\Enums\CourseTypeEnum;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
 use App\Filament\Resources\Courses\Pages\ListCourses;
@@ -33,6 +34,8 @@ class CourseResource extends Resource
 {
     protected static ?string $model = Course::class;
 
+    protected static CourseTypeEnum $courseType = CourseTypeEnum::FlippedLearning;
+
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-academic-cap';
 
     protected static string | \UnitEnum | null $navigationGroup = '課程管理';
@@ -41,12 +44,17 @@ class CourseResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return '課程';
+        return static::$courseType->getLabel();
     }
 
     public static function getNavigationLabel(): string
     {
-        return '課程管理';
+        return '反轉學習';
+    }
+
+    public static function getCourseType(): CourseTypeEnum
+    {
+        return static::$courseType;
     }
 
     public static function form(Schema $schema): Schema
@@ -208,6 +216,8 @@ class CourseResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['teacher', 'students']);
+        return parent::getEloquentQuery()
+            ->where('type', static::$courseType->value)
+            ->with(['teacher', 'students']);
     }
 }

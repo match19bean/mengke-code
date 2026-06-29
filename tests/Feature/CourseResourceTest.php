@@ -5,6 +5,9 @@ use App\Enums\CourseCategoryEnum;
 use App\Enums\CourseDifficultyEnum;
 use App\Enums\CourseLanguageEnum;
 use App\Enums\CourseStatusEnum;
+use App\Enums\CourseTypeEnum;
+use App\Filament\Resources\ClubCourses\Pages\CreateClubCourse;
+use App\Filament\Resources\ClubCourses\Pages\ListClubCourses;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
 use App\Filament\Resources\Courses\Pages\ListCourses;
@@ -90,8 +93,60 @@ it('管理員可以建立與編輯課程', function () {
     $course->refresh();
 
     expect($course->title)->toBe('N5 綜合養成班（已更新）')
+        ->and($course->type?->value)->toBe(CourseTypeEnum::FlippedLearning->value)
         ->and($course->status?->value)->toBe(CourseStatusEnum::Published->value)
         ->and($course->students()->count())->toBe(2);
+});
+
+it('反轉學習與俱樂部後台列表依課程類型分流', function () {
+    $admin = resolveCourseAdminUser();
+    $flippedCourse = Course::factory()->create([
+        'title' => '反轉學習課程',
+        'type'  => CourseTypeEnum::FlippedLearning->value,
+    ]);
+    $clubCourse = Course::factory()->create([
+        'title' => '俱樂部課程',
+        'type'  => CourseTypeEnum::Club->value,
+    ]);
+
+    $this->actingAs($admin)
+        ->livewire(ListCourses::class)
+        ->assertCanSeeTableRecords([$flippedCourse])
+        ->assertCanNotSeeTableRecords([$clubCourse]);
+
+    $this->actingAs($admin)
+        ->livewire(ListClubCourses::class)
+        ->assertCanSeeTableRecords([$clubCourse])
+        ->assertCanNotSeeTableRecords([$flippedCourse]);
+});
+
+it('管理員建立俱樂部課程時會自動標記課程類型', function () {
+    $admin = resolveCourseAdminUser();
+    $teacher = UserTeacher::factory()->create();
+
+    $this->actingAs($admin)
+        ->livewire(CreateClubCourse::class)
+        ->fillForm([
+            'title'           => 'N5 俱樂部',
+            'meeting_url'     => 'https://zoom.us/j/1234567890',
+            'user_teacher_id' => $teacher->id,
+            'language'        => CourseLanguageEnum::Ja->value,
+            'category'        => CourseCategoryEnum::Club->value,
+            'difficulty'      => CourseDifficultyEnum::A1A2->value,
+            'schedule_days'   => ['wed'],
+            'schedule_text'   => '每週三 上午10:00 - 12:30',
+            'max_students'    => 20,
+            'goal'            => [
+                'content' => '透過即時視訊練習日文會話。',
+            ],
+            'status' => CourseStatusEnum::Draft->value,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $course = Course::query()->where('title', 'N5 俱樂部')->firstOrFail();
+
+    expect($course->type?->value)->toBe(CourseTypeEnum::Club->value);
 });
 
 it('課程可透過章節與單元關聯保存課綱', function () {

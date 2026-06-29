@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -32,12 +33,12 @@ class UserStudent extends Model
     protected function casts(): array
     {
         return [
-            'birthday' => 'date',
-            'active' => 'boolean',
-            'gender' => StudentGenderEnum::class,
+            'birthday'        => 'date',
+            'active'          => 'boolean',
+            'gender'          => StudentGenderEnum::class,
             'target_language' => CourseLanguageEnum::class,
-            'current_level' => CourseDifficultyEnum::class,
-            'goal_level' => CourseDifficultyEnum::class,
+            'current_level'   => CourseDifficultyEnum::class,
+            'goal_level'      => CourseDifficultyEnum::class,
         ];
     }
 
@@ -50,14 +51,6 @@ class UserStudent extends Model
     }
 
     /**
-     * @return BelongsTo<UserTeacher, UserStudent>
-     */
-    public function advisorTeacher(): BelongsTo
-    {
-        return $this->belongsTo(UserTeacher::class, 'advisor_teacher_id');
-    }
-
-    /**
      * @return BelongsToMany<Course, UserStudent>
      */
     public function courses(): BelongsToMany
@@ -65,5 +58,13 @@ class UserStudent extends Model
         return $this->belongsToMany(Course::class, 'course_user_student')
             ->withPivot(['status', 'enrolled_at', 'ended_at', 'notes'])
             ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<UserStudentTeacherBinding, UserStudent>
+     */
+    public function teacherBindings(): HasMany
+    {
+        return $this->hasMany(UserStudentTeacherBinding::class, 'user_student_id');
     }
 }

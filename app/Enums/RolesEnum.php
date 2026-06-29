@@ -14,6 +14,9 @@ enum RolesEnum: string implements HasLabel
     case EDITOR = '編輯者';
     //    case VIEWER = '檢視者';
     case MEMBER = '會員';
+    case LEARNING_PLANNER = '學習規劃師';
+    case LEARNING_COUNSELOR = '學習諮商師';
+    case LEARNING_ANALYST = '學習分析師';
 
     public function getLabel(): string
     {
@@ -22,7 +25,10 @@ enum RolesEnum: string implements HasLabel
             self::ADMIN       => '管理者',
             self::EDITOR      => '編輯者',
             //            self::VIEWER      => '檢視者',
-            self::MEMBER => '會員',
+            self::MEMBER             => '會員',
+            self::LEARNING_PLANNER   => '學習規劃師',
+            self::LEARNING_COUNSELOR => '學習諮商師',
+            self::LEARNING_ANALYST   => '學習分析師',
         };
     }
 }
